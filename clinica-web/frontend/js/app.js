@@ -101,7 +101,6 @@ const AD_FREC = {
   'Etoricoxib — Comp. recubiertos 90 mg': 1,
   'Nimesulida — Comprimidos 100 mg': 2,
   'Metamizol Sódico (Dipirona) — 1.000 mg': 3,
-  'Papaína (Papenzima) — Comp. perlinguales 5 mg': 3,
   'Paracetamol + Ibuprofeno (Comp. asociados)': 4,
   'Naproxeno + Paracetamol (Febrax / Eurogesic F.)': 3,
   'Diclofenaco + Paracetamol (Lertus Forte)': 3,

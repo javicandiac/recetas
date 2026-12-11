@@ -731,23 +731,6 @@
   "Unidad Plural": "AMPOLLAS / COMPRIMIDOS"
  },
  {
-  "Clave Selección": "Papaína (Papenzima) — Comp. perlinguales 5 mg",
-  "Fármaco": "Papaína / Enzimas Proteolíticas",
-  "Presentación Estándar": "Comprimidos perlinguales 5 mg",
-  "Dosis Sugerida": 5,
-  "Unidad Dosis": "mg",
-  "Conc. por Unidad": 5,
-  "Unidad Dispensada": "comp.",
-  "Vía": "vía perlingual",
-  "Dosis Máx. Día": 30,
-  "Días Sugeridos": 5,
-  "Indicación Habitual": "Disolver lentamente bajo la lengua o mejilla (no tragar entero).",
-  "Encabezado Receta": "Papaína 5 mg, comprimidos perlinguales",
-  "Verbo Receta": "DISOLVER",
-  "Unidad Singular": "COMPRIMIDO PERLINGUAL",
-  "Unidad Plural": "COMPRIMIDOS PERLINGUALES"
- },
- {
   "Clave Selección": "Paracetamol + Ibuprofeno (Comp. asociados)",
   "Fármaco": "Paracetamol + Ibuprofeno",
   "Presentación Estándar": "Comprimidos (Paracetamol + Ibuprofeno)",
