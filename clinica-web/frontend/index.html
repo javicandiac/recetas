@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingreso · Guía Clínica Odontológica</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login">
+  <main class="login-main">
+    <form id="form" class="card login-card" autocomplete="on">
+      <h1>Guía Clínica Odontológica</h1>
+      <p class="muted">Acceso solo para usuarios autorizados</p>
+      <label>Correo<input id="email" type="email" required autocomplete="username"></label>
+      <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
+      <p id="error" class="error" role="alert"></p>
+      <button class="btn" type="submit">Ingresar</button>
+    </form>
+  </main>
+  <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (sessionStorage.getItem('token')) location.href = 'app.html';
+    document.getElementById('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = document.getElementById('error'); err.textContent = '';
+      try {
+        const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: email.value, password: clave.value }) });
+        sessionStorage.setItem('token', r.token);
+        location.href = 'app.html';
+      } catch (x) { err.textContent = x.message === 'Failed to fetch' ? 'No se pudo conectar con el servidor' : x.message; }
+    });
+  </script>
+</body>
+</html>

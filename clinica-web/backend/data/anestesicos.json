@@ -1,0 +1,34 @@
+[
+ {
+  "nombre": "Lidocaina 2% + Epinefrina 1:100.000",
+  "concentracion": "2% (20 mg/mL) + Epinefrina 1:100.000",
+  "dosis_max_mg_kg": 4.4,
+  "dosis_max_abs_mg": 300,
+  "mg_por_tubo": 36,
+  "observacion": "En HTA/precaucion: max. 2 tubos (0,036 mg epinefrina)"
+ },
+ {
+  "nombre": "Mepivacaina 3% Sin Vasoconstrictor",
+  "concentracion": "3% (30 mg/mL) + Sin vasoconstrictor",
+  "dosis_max_mg_kg": 7,
+  "dosis_max_abs_mg": 400,
+  "mg_por_tubo": 54,
+  "observacion": "Util cuando se evita vasoconstrictor"
+ },
+ {
+  "nombre": "Mepivacaina 2% + Adrenalina 1:100.000",
+  "concentracion": "2% (20 mg/mL) + Adrenalina 1:100.000",
+  "dosis_max_mg_kg": 7,
+  "dosis_max_abs_mg": 400,
+  "mg_por_tubo": 36,
+  "observacion": "Verificar control cardiovascular del paciente"
+ },
+ {
+  "nombre": "Articaina 4% + Epinefrina 1:100.000",
+  "concentracion": "4% (40 mg/mL) + Epinefrina 1:100.000",
+  "dosis_max_mg_kg": 7,
+  "dosis_max_abs_mg": 500,
+  "mg_por_tubo": 72,
+  "observacion": "Alto contenido de mg por tubo (72 mg/tubo)"
+ }
+]
