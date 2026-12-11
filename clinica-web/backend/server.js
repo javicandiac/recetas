@@ -63,4 +63,7 @@ app.get('/api/catalogo/anestesicos', leer('anestesicos', 'orden'));
 app.get('/api/guias', leer('guias', 'id'));
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'No encontrado' }));
-app.listen(PORT, () => console.log(`API lista en http://localhost:${PORT}`));
+
+// En local arranca el servidor; en Vercel se exporta la app como función serverless.
+if (require.main === module) app.listen(PORT, () => console.log(`API lista en http://localhost:${PORT}`));
+module.exports = app;
