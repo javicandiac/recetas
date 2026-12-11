@@ -56,6 +56,65 @@ function calcAnestesico() {
 }
 
 // ---------------- Adultos ----------------
+// Frecuencia recomendada (tomas por día) para cada presentación.
+const AD_FREC = {
+  'Penicilina G Benzatina — Vial 1.200.000 UI IM': 1,
+  'Amoxicilina — Comp./Cáps. 500 mg': 3,
+  'Amoxicilina / Ác. Clavulánico — Comp. 875/125 mg': 2,
+  'Azitromicina — Comp. recubiertos 500 mg': 1,
+  'Cefadroxilo — Cáps./Comp. 500 mg': 2,
+  'Claritromicina — Comp. 500 mg': 2,
+  'Cloxacilina — Cápsulas 500 mg': 4,
+  'Flucloxacilina — Cápsulas 500 mg': 4,
+  'Clindamicina — Cápsulas 300 mg': 3,
+  'Eritromicina — Comp. recubiertos 500 mg': 4,
+  'Lincomicina — Cápsulas 500 mg': 3,
+  'Metronidazol — Comprimidos 500 mg': 3,
+  'Tetraciclina — Cápsulas 250 mg': 4,
+  'Ceftriaxona — Vial 1.000 mg IM/EV': 1,
+  'Profilaxis: Amoxicilina 2 g VO (Comp. 1.000 mg)': 1,
+  'Profilaxis: Ampicilina 2 g IM/EV (Vial 1 g)': 1,
+  'Profilaxis: Cefazolina 1 g IM/EV (Vial 1 g)': 1,
+  'Profilaxis: Cefadroxilo / Cefalexina 2 g VO': 1,
+  'Profilaxis: Azitromicina 500 mg VO': 1,
+  'Profilaxis: Claritromicina 500 mg VO': 1,
+  'Profilaxis: Clindamicina 600 mg VO (Cáps. 300 mg)': 1,
+  'Profilaxis: Amoxi-Clav 1.750/250 mg VO': 1,
+  'Clorhexidina 0,12% — Colutorio Tratamiento': 2,
+  'Clorhexidina 0,05% — Colutorio Mantenimiento': 2,
+  'Miconazol 2% — Gel Oral (Daktarin 40 g)': 4,
+  'Nistatina — Suspensión Oral 100.000 UI/mL': 4,
+  'Aciclovir — Comprimidos 400 mg': 3,
+  'Paracetamol — Comprimidos 500 mg (Dosis 1 g)': 3,
+  'Ibuprofeno — Comprimidos 400 mg': 3,
+  'Ibuprofeno — Comprimidos 600 mg': 3,
+  'Dexketoprofeno — Comp. recubiertos 25 mg': 3,
+  'Ketoprofeno — Comprimidos 100 mg': 2,
+  'Diclofenaco — Comprimidos 50 mg': 3,
+  'Naproxeno Sódico — Comprimidos 550 mg': 2,
+  'Ketorolaco — Comprimidos 10 mg': 4,
+  'Clonixinato de Lisina — Comp. 125 mg': 3,
+  'Ácido Mefenámico — Comp./Cáps. 500 mg': 3,
+  'Piroxicam — Comp. dispersables / Cáps. 20 mg': 1,
+  'Meloxicam — Comprimidos 15 mg': 1,
+  'Celecoxib — Cápsulas 200 mg': 2,
+  'Etoricoxib — Comp. recubiertos 90 mg': 1,
+  'Nimesulida — Comprimidos 100 mg': 2,
+  'Metamizol Sódico (Dipirona) — 1.000 mg': 3,
+  'Papaína (Papenzima) — Comp. perlinguales 5 mg': 3,
+  'Paracetamol + Ibuprofeno (Comp. asociados)': 4,
+  'Naproxeno + Paracetamol (Febrax / Eurogesic F.)': 3,
+  'Diclofenaco + Paracetamol (Lertus Forte)': 3,
+  'Ketoprofeno + Paracetamol (Keto-Par)': 3,
+  'Paracetamol + Codeína (Codeipar / Winadeine F)': 4,
+  'Paracetamol + Tramadol (Zafin / Cronus)': 4,
+  'Dexketoprofeno + Tramadol (Enantyum Plus)': 3,
+  'Ciclobenzaprina — Comprimidos 10 mg': 1,
+  'Clormezanona + Paracetamol + Glucametacina': 3,
+  'Clorzoxazona + Paracetamol (Winasorb Flex)': 3,
+  'Omeprazol — Cápsulas 20 mg': 1,
+  'Esomeprazol — Comp./Cáps. 20 mg': 1,
+};
 let adActual;
 function calcAdultos() {
   const f = adActual = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value);
@@ -69,7 +128,7 @@ function calcAdultos() {
   adActual.linea = linea;
   $('#ad-out').innerHTML = `${esc(linea)}\n${excede ? `<strong class="error">⚠ EXCEDE dosis máxima diaria (${fmt(dosis * tomas)} > ${fmt(max)})</strong>` : max > 0 ? `✓ Dentro de la dosis máxima diaria (${fmt(max)})` : '✓ Uso tópico / sin dosis máxima definida'}\n${esc(f['Indicación Habitual'] || '')}`;
 }
-function selAdulto() { const f = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value); $('#ad-dosis').value = f['Dosis Sugerida']; $('#ad-dias').value = f['Días Sugeridos']; calcAdultos(); }
+function selAdulto() { const f = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value); $('#ad-dosis').value = f['Dosis Sugerida']; $('#ad-dias').value = f['Días Sugeridos']; const fr = AD_FREC[f['Clave Selección']]; if (fr) $('#ad-frec').value = fr; calcAdultos(); }
 
 // ---------------- Pediátrico ----------------
 let peActual;
@@ -95,17 +154,6 @@ $('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea
 $('#r-clear').onclick = () => { receta = []; pintarReceta(); };
 $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipboard.writeText('Rp.\n' + $('#receta').textContent); $('#r-copy').textContent = '¡Copiado!'; setTimeout(() => $('#r-copy').textContent = 'Copiar texto', 1500); } };
 
-// ---------------- Guías ----------------
-function pintarGuias() {
-  const q = $('#g-q').value.toLowerCase(), src = $('#g-src').value, grupos = new Map();
-  for (const g of datos.gu) {
-    if (src && g.fuente !== src) continue;
-    if (q && !g.fila.join(' ').toLowerCase().includes(q)) continue;
-    const k = g.hoja + '||' + g.seccion; if (!grupos.has(k)) grupos.set(k, { g, filas: [] }); grupos.get(k).filas.push(g.fila);
-  }
-  $('#g-out').innerHTML = [...grupos.values()].map(({ g, filas }) => `<details ${q ? 'open' : ''}><summary>${esc(g.hoja)} — ${esc(g.seccion)}</summary><div class="scroll"><table><tr>${g.columnas.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${filas.map(f => `<tr>${f.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div></details>`).join('') || '<p class="muted">Sin resultados.</p>';
-}
-
 // ---------------- Inicio ----------------
 (async () => {
   try {
@@ -119,8 +167,7 @@ function pintarGuias() {
     $('#ad-f').onchange = selAdulto; $('#ad-dosis').oninput = $('#ad-frec').onchange = $('#ad-dias').oninput = calcAdultos;
     $('#pe-f').onchange = selPediatrico; $('#pe-peso').oninput = $('#pe-dosis').oninput = $('#pe-frec').onchange = $('#pe-dias').oninput = calcPediatrico;
     $('#pe-est').onclick = () => { const e = Number($('#pe-edad').value); if (e >= 0 && $('#pe-edad').value !== '') { $('#pe-peso').value = e < 6 ? e * 2 + 8 : e * 3 + 3; calcPediatrico(); } };
-    $('#g-q').oninput = $('#g-src').onchange = pintarGuias;
-    selAdulto(); selPediatrico(); pintarGuias(); evaluarSignos(); pintarReceta(); $('#rcard').hidden = true;
+    selAdulto(); selPediatrico(); evaluarSignos(); pintarReceta(); $('#rcard').hidden = true;
   } catch (e) { $('#aviso').textContent = 'No se pudo cargar la información: ' + e.message; }
   document.body.hidden = false;
 })();

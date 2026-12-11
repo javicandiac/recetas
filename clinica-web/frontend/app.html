@@ -10,7 +10,7 @@
   <header><strong>Guía Clínica Odontológica</strong><div><span id="usuario"></span><button class="btn" id="salir">Salir</button></div></header>
   <nav id="tabs">
     <button data-t="signos" class="on">Signos vitales</button><button data-t="adultos">Fármacos adultos</button>
-    <button data-t="pediatrico">Fármacos pediátricos</button><button data-t="guias">Guías y esquemas</button>
+    <button data-t="pediatrico">Fármacos pediátricos</button>
   </nav>
   <main>
     <p id="aviso" class="error"></p>
@@ -47,11 +47,6 @@
         <label id="pe-lbl"><span>Dosis</span><input id="pe-dosis" type="number" step="any"></label>
         <label>Frecuencia<select id="pe-frec"></select></label><label>Días<input id="pe-dias" type="number" min="1"></label></div>
       <div id="pe-out" class="res"></div><button class="btn" id="pe-add">Agregar a receta</button></div></section>
-
-    <section id="t-guias" class="tab"><div class="card"><h2>Guías, esquemas y rangos de referencia</h2>
-      <div class="grid"><label>Buscar<input id="g-q" placeholder="Ej: absceso, amoxicilina, INR…"></label>
-        <label>Fuente<select id="g-src"><option value="">Todas</option><option value="signos_vitales">Signos vitales</option><option value="adultos">Adultos</option><option value="pediatricos">Pediátricos</option></select></label></div>
-      <div id="g-out"></div></div></section>
 
     <div class="card" id="rcard"><h2>Receta en preparación</h2><div id="receta" class="res">Aún no hay fármacos agregados.</div>
       <div class="row"><button class="btn" id="r-copy">Copiar texto</button><button class="btn sec" id="r-clear">Vaciar</button></div>
