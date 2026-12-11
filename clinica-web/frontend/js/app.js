@@ -159,7 +159,7 @@ $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipbo
     $('#usuario').textContent = (await api('/api/auth/me')).email;
     const [ad, pe, an, gu] = await Promise.all([api('/api/catalogo/adultos'), api('/api/catalogo/pediatrico'), api('/api/catalogo/anestesicos'), api('/api/guias')]);
     Object.assign(datos, { ad, pe, an, gu });
-    opciones('#a-sel', an.map(a => [a.nombre])); opciones('#ad-f', ad.map(f => [f['Clave Selección']])); opciones('#pe-f', pe.map(f => [f['Clave Selección']]));
+    opciones('#a-sel', an.map(a => [a.nombre])); opciones('#ad-f', ad.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es'))); opciones('#pe-f', pe.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es')));
     opciones('#ad-frec', FREC.map(([t, n]) => [n, t])); opciones('#pe-frec', FREC.map(([t, n]) => [n, t]));
     $('#ad-frec').value = 3; $('#pe-frec').value = 3; $('#pe-dias').value = 7;
     $('#a-sel').onchange = $('#a-peso').oninput = calcAnestesico;
