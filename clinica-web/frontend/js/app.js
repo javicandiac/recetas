@@ -41,7 +41,7 @@ function alertaHipotension() {
   const criterios = 'hipotensión: PAS < 90, PAD < 60 o caída > 40 mmHg respecto a la basal; PAM < 65 mmHg';
   const acciones = '• Suspender el procedimiento\n• Decúbito supino con piernas elevadas 30–45°\n• Monitorizar PA, FC y SpO₂; O₂ si SpO₂ < 94%\n• Reevaluar respuesta en 1–2 min' +
     (hipoperfusion ? '\n• Sin respuesta o compromiso de conciencia: activar SAMU 131 y derivar' : '\n• Si persiste o aparecen síntomas de hipoperfusión: derivar');
-  return { titulo, params, criterios, acciones, crit: hipoperfusion };
+  return { titulo, params, criterios, acciones, crit: hipoperfusion, ids: ['pas', 'pad'] };
 }
 
 // Alerta de crisis hipertensiva (parámetros de las guías clínicas de presión arterial).
@@ -59,7 +59,38 @@ function alertaHipertension() {
   const criterios = 'crisis hipertensiva: PAS ≥ 180 y/o PAD ≥ 120 mmHg';
   const acciones = '• Suspender todo procedimiento electivo/invasivo\n• Reposo y reevaluar tras 5 min en decúbito semisentado 45°\n• No usar nifedipino sublingual\n• Controlar ansiedad y dolor; monitorizar PA y FC' +
     (emergencia ? '\n• Signos de daño de órgano blanco: activar SAMU 131 y derivar de urgencia' : '\n• Si persiste la crisis o hay daño de órgano blanco: derivar');
-  return { titulo, params, criterios, acciones, crit: emergencia };
+  return { titulo, params, criterios, acciones, crit: emergencia, ids: ['pas', 'pad'] };
+}
+
+// Alerta de hipoglicemia (parámetros de las guías clínicas de glicemia capilar).
+// Hipoglicemia: HGT < 70 mg/dL (clínicamente significativa < 54 mg/dL). Manejo: Regla 15-15.
+function alertaHipoglicemia() {
+  const raw = $('#s-hgt').value; if (raw === '') return null;
+  const v = Number(raw); if (!(v < 70)) return null;
+  const alterado = $('#s-sint').value === 'Si';
+  const significativa = v < 54;
+  const crit = alterado || significativa;
+  const params = `HGT ${v} mg/dL`;
+  const titulo = crit ? 'HIPOGLICEMIA CLÍNICAMENTE SIGNIFICATIVA' : 'HIPOGLICEMIA';
+  const criterios = 'hipoglicemia: HGT < 70 mg/dL (significativa < 54 mg/dL)';
+  const acciones = '• Suspender el procedimiento\n• Regla 15-15: 15 g de carbohidrato oral rápido; recontrolar HGT a los 15 min y repetir si sigue < 70 mg/dL\n• Reposo, monitorizar y registrar el evento' +
+    (crit ? '\n• Inconsciente, no coopera o alteración de conciencia: no dar nada por boca; glucagón IM 1 mg y activar SAMU 131' : '\n• Si no recupera tras 2 ciclos de la Regla 15-15: derivar');
+  return { titulo, params, criterios, acciones, crit, ids: ['hgt'] };
+}
+
+// Alerta de hiperglicemia (parámetros de las guías clínicas de glicemia capilar).
+// Hiperglicemia severa: HGT > 240-250 mg/dL (riesgo de cetoacidosis/descompensación).
+function alertaHiperglicemia() {
+  const raw = $('#s-hgt').value; if (raw === '') return null;
+  const v = Number(raw); if (!(v > 240)) return null;
+  const alterado = $('#s-sint').value === 'Si';
+  const crit = alterado || v > 300;
+  const params = `HGT ${v} mg/dL`;
+  const titulo = crit ? 'HIPERGLICEMIA SEVERA — RIESGO DE CETOACIDOSIS/EHH' : 'HIPERGLICEMIA';
+  const criterios = 'hiperglicemia severa: HGT > 240–250 mg/dL (crisis > 300 mg/dL)';
+  const acciones = '• Diferir todo procedimiento electivo/invasivo\n• Hidratación oral si tolera; no administrar insulina sin indicación médica\n• Reevaluar HGT y buscar signos de descompensación (poliuria, polidipsia, náuseas, respiración de Kussmaul)' +
+    (crit ? '\n• Signos de descompensación o alteración de conciencia: activar SAMU 131 y derivar de urgencia' : '\n• Si persiste o se agregan síntomas: derivar');
+  return { titulo, params, criterios, acciones, crit, ids: ['hgt'] };
 }
 
 function evaluarSignos() {
@@ -73,20 +104,20 @@ function evaluarSignos() {
   }
   let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '', detalle = '';
   if (global === 'NO') notas += 'Síntomas de alarma sistémica: no indicada la atención, derivar.\n';
+  const alertas = [alertaHipertension(), alertaHipotension(), alertaHiperglicemia(), alertaHipoglicemia()].filter(Boolean);
   for (const [id, et, un, no, pre, pref] of REGLAS) {
     const raw = $('#s-' + id).value; if (raw === '') continue;
     const v = Number(raw), est = no(v) ? 'NO' : pre(v) ? 'PREC' : 'OK';
     const estTxt = est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar';
     chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
     detalle += `${et}: ${v} ${un} (${estTxt})\n`;
-    const alertado = (id === 'pas' && (v < 100 || v >= 180)) || (id === 'pad' && (v < 65 || v >= 120)); // la nota de PA la entrega la alerta dedicada
+    const alertado = alertas.some(a => a.ids.includes(id)); // en los rangos con alerta dedicada no se repite la nota
     if (est !== 'OK' && !alertado) { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
     if (est === 'NO' || (est === 'PREC' && global === 'OK')) global = est;
   }
   if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
-  const alertas = [alertaHipertension(), alertaHipotension()].filter(Boolean);
-  const alertaEl = alertas.map(a => `<div class="alerta-pa${a.crit ? ' crit' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
+  const alertaEl = alertas.map(a => `<div class="alerta-crit${a.crit ? ' crit' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
   const alertaTxt = alertas.map(a => `\n⚠ ${a.titulo}\nParámetros: ${a.params} (${a.criterios})\nRecomendaciones:\n${a.acciones}\n`).join('');
   textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '') + alertaTxt;
   $('#s-out').innerHTML = `${alertaEl}<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
