@@ -38,9 +38,28 @@ function alertaHipotension() {
   const hipoperfusion = $('#s-sint').value === 'Si' || (pam !== null && pam < 65);
   const params = [pas !== null ? `PAS ${pas} mmHg` : null, pad !== null ? `PAD ${pad} mmHg` : null, pam !== null ? `PAM ${pam} mmHg` : null].filter(Boolean).join(' · ');
   const titulo = hipoperfusion ? 'CRISIS HIPOTENSIVA — HIPOPERFUSIÓN' : 'HIPOTENSIÓN ARTERIAL';
+  const criterios = 'hipotensión: PAS < 90, PAD < 60 o caída > 40 mmHg respecto a la basal; PAM < 65 mmHg';
   const acciones = '• Suspender el procedimiento\n• Decúbito supino con piernas elevadas 30–45°\n• Monitorizar PA, FC y SpO₂; O₂ si SpO₂ < 94%\n• Reevaluar respuesta en 1–2 min' +
     (hipoperfusion ? '\n• Sin respuesta o compromiso de conciencia: activar SAMU 131 y derivar' : '\n• Si persiste o aparecen síntomas de hipoperfusión: derivar');
-  return { titulo, params, acciones, hipoperfusion };
+  return { titulo, params, criterios, acciones, crit: hipoperfusion };
+}
+
+// Alerta de crisis hipertensiva (parámetros de las guías clínicas de presión arterial).
+// Crisis hipertensiva: PAS ≥ 180 mmHg y/o PAD ≥ 120 mmHg.
+// Emergencia hipertensiva: crisis + síntomas de daño de órgano blanco.
+function alertaHipertension() {
+  const pasRaw = $('#s-pas').value, padRaw = $('#s-pad').value;
+  if (pasRaw === '' && padRaw === '') return null;
+  const pas = pasRaw === '' ? null : Number(pasRaw), pad = padRaw === '' ? null : Number(padRaw);
+  if (!((pas !== null && pas >= 180) || (pad !== null && pad >= 120))) return null;
+  const pam = pas !== null && pad !== null ? Math.round((pas + 2 * pad) / 3) : null;
+  const emergencia = $('#s-sint').value === 'Si';
+  const params = [pas !== null ? `PAS ${pas} mmHg` : null, pad !== null ? `PAD ${pad} mmHg` : null, pam !== null ? `PAM ${pam} mmHg` : null].filter(Boolean).join(' · ');
+  const titulo = emergencia ? 'EMERGENCIA HIPERTENSIVA — DAÑO DE ÓRGANO BLANCO' : 'CRISIS HIPERTENSIVA';
+  const criterios = 'crisis hipertensiva: PAS ≥ 180 y/o PAD ≥ 120 mmHg';
+  const acciones = '• Suspender todo procedimiento electivo/invasivo\n• Reposo y reevaluar tras 5 min en decúbito semisentado 45°\n• No usar nifedipino sublingual\n• Controlar ansiedad y dolor; monitorizar PA y FC' +
+    (emergencia ? '\n• Signos de daño de órgano blanco: activar SAMU 131 y derivar de urgencia' : '\n• Si persiste la crisis o hay daño de órgano blanco: derivar');
+  return { titulo, params, criterios, acciones, crit: emergencia };
 }
 
 function evaluarSignos() {
@@ -60,16 +79,15 @@ function evaluarSignos() {
     const estTxt = est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar';
     chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
     detalle += `${et}: ${v} ${un} (${estTxt})\n`;
-    const bajo = (id === 'pas' && v < 100) || (id === 'pad' && v < 65); // la nota hipotensiva la entrega la alerta dedicada
-    if (est !== 'OK' && !bajo) { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
+    const alertado = (id === 'pas' && (v < 100 || v >= 180)) || (id === 'pad' && (v < 65 || v >= 120)); // la nota de PA la entrega la alerta dedicada
+    if (est !== 'OK' && !alertado) { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
     if (est === 'NO' || (est === 'PREC' && global === 'OK')) global = est;
   }
   if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
-  const hipo = alertaHipotension();
-  const criterios = 'hipotensión: PAS < 90, PAD < 60 o caída > 40 mmHg respecto a la basal; PAM < 65 mmHg';
-  const alertaEl = hipo ? `<div class="alerta-hipo${hipo.hipoperfusion ? ' crit' : ''}"><strong>⚠ ${hipo.titulo}</strong><div class="nota">Parámetros: ${esc(hipo.params)}\n(${esc(criterios)})\n\nRecomendaciones:\n${esc(hipo.acciones)}</div></div>` : '';
-  const alertaTxt = hipo ? `\n⚠ ${hipo.titulo}\nParámetros: ${hipo.params} (${criterios})\nRecomendaciones:\n${hipo.acciones}\n` : '';
+  const alertas = [alertaHipertension(), alertaHipotension()].filter(Boolean);
+  const alertaEl = alertas.map(a => `<div class="alerta-pa${a.crit ? ' crit' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
+  const alertaTxt = alertas.map(a => `\n⚠ ${a.titulo}\nParámetros: ${a.params} (${a.criterios})\nRecomendaciones:\n${a.acciones}\n`).join('');
   textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '') + alertaTxt;
   $('#s-out').innerHTML = `${alertaEl}<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
 }

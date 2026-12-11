@@ -83,9 +83,9 @@ main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 0}
 .chip{padding:.35rem .8rem;border-radius:980px;font-size:.82rem;font-weight:500;border:1px solid rgba(0,0,0,.06)}
 .OK{background:var(--okb);color:var(--ok)}.PREC{background:var(--prb);color:var(--pr)}.NO{background:var(--nob);color:var(--no)}
 .veredicto{padding:.9rem 1.1rem;border-radius:14px;font-weight:600;letter-spacing:-.01em;margin:.8rem 0}
-.alerta-hipo{border:1px solid var(--no);background:var(--nob);color:var(--no);border-radius:14px;padding:.9rem 1.1rem;margin:.8rem 0;font-weight:600;letter-spacing:-.01em}
-.alerta-hipo.crit{border-width:2px;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
-.alerta-hipo .nota{color:var(--tx);font-weight:400}
+.alerta-pa{border:1px solid var(--no);background:var(--nob);color:var(--no);border-radius:14px;padding:.9rem 1.1rem;margin:.8rem 0;font-weight:600;letter-spacing:-.01em}
+.alerta-pa.crit{border-width:2px;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.alerta-pa .nota{color:var(--tx);font-weight:400}
 .nota{font-size:.9rem;margin:.4rem 0;white-space:pre-line}
 .res{background:#f5f5f7;border:1px solid #e8e8ed;border-radius:14px;padding:.9rem 1rem;margin:.8rem 0;white-space:pre-line;font-size:.92rem}
 table{border-collapse:collapse;width:100%;font-size:.85rem}
