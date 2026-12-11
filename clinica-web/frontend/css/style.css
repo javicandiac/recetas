@@ -5,12 +5,16 @@
   --glass:rgba(255,255,255,.72); --radius:18px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{
   margin:0;
   font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg) url("../img/fondo.jpg") center/cover no-repeat fixed;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+/* Fondo nítido: capa fija independiente (evita el reescalado difuso de background-attachment:fixed) */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url("../img/fondo.jpg?v=6") center/cover no-repeat;
 }
 ::selection{background:rgba(26,5,130,.2)}
 h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:.2rem 0}
@@ -79,6 +83,9 @@ main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 0}
 .chip{padding:.35rem .8rem;border-radius:980px;font-size:.82rem;font-weight:500;border:1px solid rgba(0,0,0,.06)}
 .OK{background:var(--okb);color:var(--ok)}.PREC{background:var(--prb);color:var(--pr)}.NO{background:var(--nob);color:var(--no)}
 .veredicto{padding:.9rem 1.1rem;border-radius:14px;font-weight:600;letter-spacing:-.01em;margin:.8rem 0}
+.alerta-hipo{border:1px solid var(--no);background:var(--nob);color:var(--no);border-radius:14px;padding:.9rem 1.1rem;margin:.8rem 0;font-weight:600;letter-spacing:-.01em}
+.alerta-hipo.crit{border-width:2px;box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.alerta-hipo .nota{color:var(--tx);font-weight:400}
 .nota{font-size:.9rem;margin:.4rem 0;white-space:pre-line}
 .res{background:#f5f5f7;border:1px solid #e8e8ed;border-radius:14px;padding:.9rem 1rem;margin:.8rem 0;white-space:pre-line;font-size:.92rem}
 table{border-collapse:collapse;width:100%;font-size:.85rem}

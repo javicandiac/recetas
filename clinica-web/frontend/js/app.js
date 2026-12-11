@@ -17,7 +17,7 @@ $('#tabs').onclick = e => {
 
 // ---------------- Signos vitales (reglas de la hoja REGISTRO_PACIENTES) ----------------
 const REGLAS = [ // [id, etiqueta, unidad, criterio "no indicada", criterio "precaución", fila guía]
-  ['pas', 'PAS', 'mmHg', v => v >= 180, v => v >= 140, 'Presion'], ['pad', 'PAD', 'mmHg', v => v >= 120, v => v >= 90, 'Presion'],
+  ['pas', 'PAS', 'mmHg', v => v >= 180 || v < 90, v => v >= 140 || v < 100, 'Presion'], ['pad', 'PAD', 'mmHg', v => v >= 120 || v < 60, v => v >= 90 || v < 65, 'Presion'],
   ['fc', 'FC', 'lpm', v => v < 50 || v > 120, v => v <= 59 || v > 100, 'Frecuencia Cardiaca'],
   ['fr', 'FR', 'rpm', v => v < 10 || v >= 25, v => v >= 21, 'Frecuencia Respiratoria'],
   ['spo2', 'SpO₂', '%', v => v < 92, v => v <= 94, 'Saturacion'],
@@ -25,6 +25,23 @@ const REGLAS = [ // [id, etiqueta, unidad, criterio "no indicada", criterio "pre
   ['hgt', 'HGT', 'mg/dL', v => v < 70 || v > 240, v => v > 180, 'Glicemia'], ['inr', 'INR', '', v => v >= 4, v => v > 3, 'Coagulacion']];
 const filaGuia = (pref, sec) => datos.gu.find(g => g.seccion.startsWith(sec) && String(g.fila[0]).startsWith(pref));
 let textoSignos = ''; // texto plano listo para pegar en la ficha clínica
+
+// Alerta de crisis hipotensiva (parámetros de las guías clínicas de presión arterial).
+// Hipotensión: PAS < 90 mmHg y/o PAD < 60 mmHg (o caída > 40 mmHg respecto a la basal).
+// Crisis hipotensiva / hipoperfusión: hipotensión + PAM < 65 mmHg o síntomas de hipoperfusión.
+function alertaHipotension() {
+  const pasRaw = $('#s-pas').value, padRaw = $('#s-pad').value;
+  if (pasRaw === '' && padRaw === '') return null;
+  const pas = pasRaw === '' ? null : Number(pasRaw), pad = padRaw === '' ? null : Number(padRaw);
+  if (!((pas !== null && pas < 90) || (pad !== null && pad < 60))) return null;
+  const pam = pas !== null && pad !== null ? Math.round((pas + 2 * pad) / 3) : null;
+  const hipoperfusion = $('#s-sint').value === 'Si' || (pam !== null && pam < 65);
+  const params = [pas !== null ? `PAS ${pas} mmHg` : null, pad !== null ? `PAD ${pad} mmHg` : null, pam !== null ? `PAM ${pam} mmHg` : null].filter(Boolean).join(' · ');
+  const titulo = hipoperfusion ? 'CRISIS HIPOTENSIVA — HIPOPERFUSIÓN' : 'HIPOTENSIÓN ARTERIAL';
+  const acciones = '• Suspender el procedimiento\n• Decúbito supino con piernas elevadas 30–45°\n• Monitorizar PA, FC y SpO₂; O₂ si SpO₂ < 94%\n• Reevaluar respuesta en 1–2 min' +
+    (hipoperfusion ? '\n• Sin respuesta o compromiso de conciencia: activar SAMU 131 y derivar' : '\n• Si persiste o aparecen síntomas de hipoperfusión: derivar');
+  return { titulo, params, acciones, hipoperfusion };
+}
 
 function evaluarSignos() {
   const grupo = $('#s-grupo'); let h = '';
@@ -43,13 +60,18 @@ function evaluarSignos() {
     const estTxt = est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar';
     chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
     detalle += `${et}: ${v} ${un} (${estTxt})\n`;
-    if (est !== 'OK') { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
+    const bajo = (id === 'pas' && v < 100) || (id === 'pad' && v < 65); // la nota hipotensiva la entrega la alerta dedicada
+    if (est !== 'OK' && !bajo) { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
     if (est === 'NO' || (est === 'PREC' && global === 'OK')) global = est;
   }
   if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
-  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '');
-  $('#s-out').innerHTML = `<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
+  const hipo = alertaHipotension();
+  const criterios = 'hipotensión: PAS < 90, PAD < 60 o caída > 40 mmHg respecto a la basal; PAM < 65 mmHg';
+  const alertaEl = hipo ? `<div class="alerta-hipo${hipo.hipoperfusion ? ' crit' : ''}"><strong>⚠ ${hipo.titulo}</strong><div class="nota">Parámetros: ${esc(hipo.params)}\n(${esc(criterios)})\n\nRecomendaciones:\n${esc(hipo.acciones)}</div></div>` : '';
+  const alertaTxt = hipo ? `\n⚠ ${hipo.titulo}\nParámetros: ${hipo.params} (${criterios})\nRecomendaciones:\n${hipo.acciones}\n` : '';
+  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '') + alertaTxt;
+  $('#s-out').innerHTML = `${alertaEl}<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
 }
 document.querySelectorAll('#t-signos .card:first-child input, #t-signos .card:first-child select').forEach(e => e.addEventListener('input', evaluarSignos));
 $('#s-copy').onclick = async () => {
