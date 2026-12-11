@@ -98,7 +98,7 @@ function evaluarSignos() {
   if (grupo.selectedIndex < 3) { // la guía automática está definida para adolescente/adulto
     const col = grupo.selectedIndex + 1;
     h = `<p class="nota">La evaluación automática SEGURO / PRECAUCIÓN / DERIVAR de la guía aplica a adolescentes y adultos. Para este grupo compare con los rangos normales de referencia:</p><table><tr><th>Parámetro</th><th>${esc(grupo.value)}</th></tr>` +
-      datos.gu.filter(g => g.seccion.startsWith('A.')).map(g => `<tr><td>${esc(g.fila[0])}</td><td>${esc(g.fila[col])}</td></tr>`).join('') + '</table>';
+      datos.gu.filter(g => g.seccion.startsWith('A. SIGNOS VITALES')).map(g => `<tr><td>${esc(g.fila[0])}</td><td>${esc(g.fila[col])}</td></tr>`).join('') + '</table>';
     textoSignos = '';
     return $('#s-out').innerHTML = h;
   }
