@@ -118,8 +118,7 @@ function evaluarSignos() {
   if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
   const alertaEl = alertas.map(a => `<div class="alerta-crit${a.crit ? ' crit' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
-  const alertaTxt = alertas.map(a => `\n⚠ ${a.titulo}\nParámetros: ${a.params} (${a.criterios})\nRecomendaciones:\n${a.acciones}\n`).join('');
-  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '') + alertaTxt;
+  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n`;
   $('#s-out').innerHTML = `${alertaEl}<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
 }
 document.querySelectorAll('#t-signos .card:first-child input, #t-signos .card:first-child select').forEach(e => e.addEventListener('input', evaluarSignos));
