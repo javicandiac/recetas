@@ -24,6 +24,7 @@ const REGLAS = [ // [id, etiqueta, unidad, criterio "no indicada", criterio "pre
   ['temp', 'Temp.', '°C', v => v >= 38 || v < 35.5, v => v >= 37.3, 'Temperatura'],
   ['hgt', 'HGT', 'mg/dL', v => v < 70 || v > 240, v => v > 180, 'Glicemia'], ['inr', 'INR', '', v => v >= 4, v => v > 3, 'Coagulacion']];
 const filaGuia = (pref, sec) => datos.gu.find(g => g.seccion.startsWith(sec) && String(g.fila[0]).startsWith(pref));
+let textoSignos = ''; // texto plano listo para pegar en la ficha clínica
 
 function evaluarSignos() {
   const grupo = $('#s-grupo'); let h = '';
@@ -31,22 +32,32 @@ function evaluarSignos() {
     const col = grupo.selectedIndex + 1;
     h = `<p class="nota">La evaluación automática SEGURO / PRECAUCIÓN / DERIVAR de la guía aplica a adolescentes y adultos. Para este grupo compare con los rangos normales de referencia:</p><table><tr><th>Parámetro</th><th>${esc(grupo.value)}</th></tr>` +
       datos.gu.filter(g => g.seccion.startsWith('A.')).map(g => `<tr><td>${esc(g.fila[0])}</td><td>${esc(g.fila[col])}</td></tr>`).join('') + '</table>';
+    textoSignos = '';
     return $('#s-out').innerHTML = h;
   }
-  let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '';
+  let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '', detalle = '';
   if (global === 'NO') notas += 'Síntomas de alarma sistémica: no indicada la atención, derivar.\n';
   for (const [id, et, un, no, pre, pref] of REGLAS) {
     const raw = $('#s-' + id).value; if (raw === '') continue;
     const v = Number(raw), est = no(v) ? 'NO' : pre(v) ? 'PREC' : 'OK';
-    chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar'}</span>`;
+    const estTxt = est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar';
+    chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
+    detalle += `${et}: ${v} ${un} (${estTxt})\n`;
     if (est !== 'OK') { const f = filaGuia(pref, 'B.'); if (f) notas += `• ${et}: ${f.fila[est === 'NO' ? 3 : 2]}\n`; }
     if (est === 'NO' || (est === 'PREC' && global === 'OK')) global = est;
   }
-  if (!chips) return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>';
+  if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
+  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n` + (notas ? `\nObservaciones:\n${notas}` : '');
   $('#s-out').innerHTML = `<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
 }
 document.querySelectorAll('#t-signos .card:first-child input, #t-signos .card:first-child select').forEach(e => e.addEventListener('input', evaluarSignos));
+$('#s-copy').onclick = async () => {
+  if (!textoSignos) return;
+  await navigator.clipboard.writeText(textoSignos);
+  $('#s-copy').textContent = '¡Copiado!';
+  setTimeout(() => $('#s-copy').textContent = 'Copiar signos y veredicto', 1500);
+};
 
 function calcAnestesico() {
   const a = datos.an[$('#a-sel').selectedIndex], peso = Number($('#a-peso').value);
