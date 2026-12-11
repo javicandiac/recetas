@@ -9,7 +9,7 @@ html{-webkit-text-size-adjust:100%}
 body{
   margin:0;
   font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg) url("../img/fondo.png") center/cover no-repeat fixed;
+  background:var(--bg) url("../img/fondo.jpg") center/cover no-repeat fixed;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
 ::selection{background:rgba(26,5,130,.2)}
