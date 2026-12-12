@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ingreso · Guía Clínica Odontológica</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body class="login">
   <main class="login-main">
@@ -13,22 +13,27 @@
       <label>Correo<input id="email" type="email" required autocomplete="username"></label>
       <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
       <p id="error" class="error" role="alert"></p>
-      <button class="btn" type="submit">Ingresar</button>
+      <button class="btn" type="submit" id="btn">Ingresar</button>
     </form>
   </main>
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/api.js?v=12"></script>
   <script>
     if (sessionStorage.getItem('token')) location.href = 'app.html';
     document.getElementById('form').addEventListener('submit', async e => {
       e.preventDefault();
-      const err = document.getElementById('error'); err.textContent = '';
+      const err = document.getElementById('error'), btn = document.getElementById('btn');
+      err.textContent = '';
+      btn.classList.add('cargando'); btn.innerHTML = '<span class="spin"></span>Ingresando…';
       try {
         const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: email.value, password: clave.value }) });
         sessionStorage.setItem('token', r.token);
         location.href = 'app.html';
-      } catch (x) { err.textContent = x.message === 'Failed to fetch' ? 'No se pudo conectar con el servidor' : x.message; }
+      } catch (x) {
+        err.textContent = x.message === 'Failed to fetch' ? 'No se pudo conectar con el servidor' : x.message;
+        btn.classList.remove('cargando'); btn.textContent = 'Ingresar';
+      }
     });
   </script>
 </body>

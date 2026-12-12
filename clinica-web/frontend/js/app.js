@@ -242,15 +242,17 @@ async function cargarUsuarios() {
   $('#u-tabla tbody').innerHTML = usuarios.map(u => {
     const estado = u.activo ? '<span class="chip OK">Activo</span>' : '<span class="chip NO">Inactivo</span>';
     const rol = u.admin ? ' <span class="chip">Admin</span>' : '';
-    const acciones = u.admin ? '<span class="muted">—</span>' :
-      `<button class="btn sec mini" data-toggle="${u.id}" data-activo="${u.activo ? '1' : ''}">${u.activo ? 'Desactivar' : 'Activar'}</button> ` +
-      `<button class="btn sec mini" data-eliminar="${u.id}" data-email="${esc(u.email)}">Eliminar</button>`;
-    return `<tr><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${acciones}</td></tr>`;
+    const botones = [`<button class="btn sec mini" data-editar="${u.id}" data-email="${esc(u.email)}"${u.admin ? ' data-admin="1"' : ''}>Editar</button>`];
+    if (!u.admin) botones.push(
+      `<button class="btn sec mini" data-toggle="${u.id}" data-activo="${u.activo ? '1' : ''}">${u.activo ? 'Desactivar' : 'Activar'}</button>`,
+      `<button class="btn sec mini" data-eliminar="${u.id}" data-email="${esc(u.email)}">Eliminar</button>`);
+    return `<tr><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${botones.join(' ')}</td></tr>`;
   }).join('');
 }
 
 function iniciarAdmin() {
   $('#tab-admin').hidden = false;
+  const modal = $('#u-modal');
   $('#u-add').onclick = async () => {
     const email = $('#u-email').value.trim(), password = $('#u-pass').value, aviso = $('#u-aviso');
     if (!email) return aviso.textContent = 'Escribe un correo electrónico.';
@@ -266,6 +268,13 @@ function iniciarAdmin() {
   $('#u-tabla').onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     try {
+      if (b.dataset.editar) {
+        $('#e-id').value = b.dataset.editar;
+        $('#e-email').value = b.dataset.email;
+        $('#e-email').disabled = !!b.dataset.admin;
+        $('#e-pass').value = ''; $('#e-aviso').textContent = '';
+        return modal.showModal();
+      }
       if (b.dataset.toggle) {
         await api('/api/admin/usuarios/' + b.dataset.toggle, { method: 'PATCH', body: JSON.stringify({ activo: !b.dataset.activo }) });
       } else if (b.dataset.eliminar) {
@@ -275,6 +284,21 @@ function iniciarAdmin() {
       await cargarUsuarios();
     } catch (err) { alert(err.message); }
   };
+  $('#u-form').onsubmit = async ev => {
+    ev.preventDefault();
+    const email = $('#e-email').value.trim(), password = $('#e-pass').value, aviso = $('#e-aviso');
+    if (!email) return aviso.textContent = 'Escribe un correo electrónico.';
+    if (password && password.length < 8) return aviso.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+    aviso.textContent = 'Guardando…';
+    const cuerpo = { password };
+    if (!$('#e-email').disabled) cuerpo.email = email;
+    try {
+      await api('/api/admin/usuarios/' + $('#e-id').value, { method: 'PATCH', body: JSON.stringify(cuerpo) });
+      modal.close();
+      await cargarUsuarios();
+    } catch (e) { aviso.textContent = e.message; }
+  };
+  $('#e-cancel').onclick = () => modal.close();
   cargarUsuarios().catch(e => $('#u-aviso').textContent = e.message);
 }
 
@@ -295,5 +319,5 @@ function iniciarAdmin() {
     $('#pe-est').onclick = () => { const e = Number($('#pe-edad').value); if (e >= 0 && $('#pe-edad').value !== '') { $('#pe-peso').value = e < 6 ? e * 2 + 8 : e * 3 + 3; calcPediatrico(); } };
     selAdulto(); selPediatrico(); evaluarSignos(); pintarReceta(); $('#rcard').hidden = true;
   } catch (e) { $('#aviso').textContent = 'No se pudo cargar la información: ' + e.message; }
-  document.body.hidden = false;
+  const ov = $('#cargando'); if (ov) { ov.classList.add('oculto'); setTimeout(() => ov.remove(), 300); }
 })();

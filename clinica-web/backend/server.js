@@ -84,21 +84,46 @@ app.post('/api/admin/usuarios', soloAdmin, async (req, res) => {
   const password = String(req.body.password || '');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Correo electrónico inválido' });
   if (password.length < 8) return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+  const { data: existe } = await db.from('usuarios').select('id').eq('email', email).maybeSingle();
+  if (existe) return res.status(400).json({ error: 'Ya existe un usuario con ese correo' });
   const password_hash = await bcrypt.hash(password, 12);
-  const { data, error } = await db.from('usuarios').upsert({ email, password_hash, activo: true }, { onConflict: 'email' }).select(campos).single();
+  const { data, error } = await db.from('usuarios').insert({ email, password_hash, activo: true }).select(campos).single();
   if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo crear el usuario' }); }
   res.json({ usuario: conRol(data) });
 });
 
 app.patch('/api/admin/usuarios/:id', soloAdmin, async (req, res) => {
-  const activo = req.body.activo === true;
   const { data: u } = await db.from('usuarios').select('id,email').eq('id', req.params.id).maybeSingle();
   if (!u) return res.status(404).json({ error: 'Usuario no encontrado' });
-  if (esAdmin(u.email) && !activo) return res.status(400).json({ error: 'No se puede desactivar al administrador' });
-  const { error } = await db.from('usuarios').update({ activo }).eq('id', u.id);
+  const adminAfectado = esAdmin(u.email);
+  const cambios = {};
+
+  if ('email' in req.body) {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Correo electrónico inválido' });
+    if (adminAfectado && email !== ADMIN_EMAIL) return res.status(400).json({ error: 'No se puede cambiar el correo del administrador' });
+    if (email !== u.email) {
+      const { data: dup } = await db.from('usuarios').select('id').eq('email', email).maybeSingle();
+      if (dup) return res.status(400).json({ error: 'Ya existe un usuario con ese correo' });
+      cambios.email = email;
+    }
+  }
+  if (req.body.password) {
+    const password = String(req.body.password);
+    if (password.length < 8) return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+    cambios.password_hash = await bcrypt.hash(password, 12);
+  }
+  if ('activo' in req.body) {
+    const activo = req.body.activo === true;
+    if (adminAfectado && !activo) return res.status(400).json({ error: 'No se puede desactivar al administrador' });
+    cambios.activo = activo;
+  }
+  if (!Object.keys(cambios).length) return res.status(400).json({ error: 'No hay cambios para guardar' });
+
+  const { data, error } = await db.from('usuarios').update(cambios).eq('id', u.id).select(campos).single();
   if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo actualizar el usuario' }); }
-  if (!activo) await db.from('sesiones').delete().eq('usuario_id', u.id); // cierra sus sesiones abiertas
-  res.json({ ok: true });
+  if (cambios.activo === false) await db.from('sesiones').delete().eq('usuario_id', u.id); // cierra sus sesiones abiertas
+  res.json({ usuario: conRol(data) });
 });
 
 app.delete('/api/admin/usuarios/:id', soloAdmin, async (req, res) => {
