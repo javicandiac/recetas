@@ -234,10 +234,56 @@ $('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea
 $('#r-clear').onclick = () => { receta = []; pintarReceta(); };
 $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipboard.writeText('Rp.\n' + $('#receta').textContent); $('#r-copy').textContent = '¡Copiado!'; setTimeout(() => $('#r-copy').textContent = 'Copiar texto', 1500); } };
 
+// ---------------- Administración (visible solo para el correo administrador) ----------------
+const fecha = s => s ? new Date(s).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+
+async function cargarUsuarios() {
+  const { usuarios } = await api('/api/admin/usuarios');
+  $('#u-tabla tbody').innerHTML = usuarios.map(u => {
+    const estado = u.activo ? '<span class="chip OK">Activo</span>' : '<span class="chip NO">Inactivo</span>';
+    const rol = u.admin ? ' <span class="chip">Admin</span>' : '';
+    const acciones = u.admin ? '<span class="muted">—</span>' :
+      `<button class="btn sec mini" data-toggle="${u.id}" data-activo="${u.activo ? '1' : ''}">${u.activo ? 'Desactivar' : 'Activar'}</button> ` +
+      `<button class="btn sec mini" data-eliminar="${u.id}" data-email="${esc(u.email)}">Eliminar</button>`;
+    return `<tr><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${acciones}</td></tr>`;
+  }).join('');
+}
+
+function iniciarAdmin() {
+  $('#tab-admin').hidden = false;
+  $('#u-add').onclick = async () => {
+    const email = $('#u-email').value.trim(), password = $('#u-pass').value, aviso = $('#u-aviso');
+    if (!email) return aviso.textContent = 'Escribe un correo electrónico.';
+    if (password.length < 8) return aviso.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+    aviso.textContent = 'Creando…';
+    try {
+      await api('/api/admin/usuarios', { method: 'POST', body: JSON.stringify({ email, password }) });
+      $('#u-email').value = ''; $('#u-pass').value = '';
+      aviso.textContent = `Usuario creado: ${email}`;
+      await cargarUsuarios();
+    } catch (e) { aviso.textContent = e.message; }
+  };
+  $('#u-tabla').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    try {
+      if (b.dataset.toggle) {
+        await api('/api/admin/usuarios/' + b.dataset.toggle, { method: 'PATCH', body: JSON.stringify({ activo: !b.dataset.activo }) });
+      } else if (b.dataset.eliminar) {
+        if (!confirm(`¿Eliminar definitivamente a ${b.dataset.email}?`)) return;
+        await api('/api/admin/usuarios/' + b.dataset.eliminar, { method: 'DELETE' });
+      } else return;
+      await cargarUsuarios();
+    } catch (err) { alert(err.message); }
+  };
+  cargarUsuarios().catch(e => $('#u-aviso').textContent = e.message);
+}
+
 // ---------------- Inicio ----------------
 (async () => {
   try {
-    $('#usuario').textContent = (await api('/api/auth/me')).email;
+    const yo = await api('/api/auth/me');
+    $('#usuario').textContent = yo.email;
+    if (yo.admin) iniciarAdmin();
     const [ad, pe, an, gu] = await Promise.all([api('/api/catalogo/adultos'), api('/api/catalogo/pediatrico'), api('/api/catalogo/anestesicos'), api('/api/guias')]);
     Object.assign(datos, { ad, pe, an, gu });
     opciones('#a-sel', an.map(a => [a.nombre])); opciones('#ad-f', ad.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es'))); opciones('#pe-f', pe.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es')));

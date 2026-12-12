@@ -15,6 +15,9 @@ if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
 const hash = t => crypto.createHash('sha256').update(t).digest('hex');
 const HORAS = 8;
+// Único correo con acceso al panel de administración (se puede cambiar con la variable ADMIN_EMAIL).
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'candiajavii@gmail.com').trim().toLowerCase();
+const esAdmin = email => String(email || '').trim().toLowerCase() === ADMIN_EMAIL;
 const HASH_FALSO = bcrypt.hashSync('no-existe', 12); // evita diferencias de tiempo si el correo no existe
 
 const app = express();
@@ -49,7 +52,7 @@ async function auth(req, res, next) {
 }
 app.use('/api', auth);
 
-app.get('/api/auth/me', (req, res) => res.json({ email: req.user.email }));
+app.get('/api/auth/me', (req, res) => res.json({ email: req.user.email, admin: esAdmin(req.user.email) }));
 app.post('/api/auth/logout', async (req, res) => { await db.from('sesiones').delete().eq('token_hash', req.tokenHash); res.json({ ok: true }); });
 
 const leer = (tabla, orden, aplanar) => async (_req, res) => {
@@ -61,6 +64,52 @@ app.get('/api/catalogo/adultos', leer('catalogo_adultos', 'orden', true));
 app.get('/api/catalogo/pediatrico', leer('catalogo_pediatrico', 'orden', true));
 app.get('/api/catalogo/anestesicos', leer('anestesicos', 'orden'));
 app.get('/api/guias', leer('guias', 'id'));
+
+// ---------- Panel de administración (solo el correo administrador) ----------
+function soloAdmin(req, res, next) {
+  if (!esAdmin(req.user.email)) return res.status(403).json({ error: 'No autorizado' });
+  next();
+}
+const campos = 'id,email,activo,creado_en';
+const conRol = u => ({ ...u, admin: esAdmin(u.email) });
+
+app.get('/api/admin/usuarios', soloAdmin, async (_req, res) => {
+  const { data, error } = await db.from('usuarios').select(campos).order('creado_en');
+  if (error) { console.error(error); return res.status(500).json({ error: 'Error al leer usuarios' }); }
+  res.json({ usuarios: data.map(conRol), admin: ADMIN_EMAIL });
+});
+
+app.post('/api/admin/usuarios', soloAdmin, async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Correo electrónico inválido' });
+  if (password.length < 8) return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+  const password_hash = await bcrypt.hash(password, 12);
+  const { data, error } = await db.from('usuarios').upsert({ email, password_hash, activo: true }, { onConflict: 'email' }).select(campos).single();
+  if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo crear el usuario' }); }
+  res.json({ usuario: conRol(data) });
+});
+
+app.patch('/api/admin/usuarios/:id', soloAdmin, async (req, res) => {
+  const activo = req.body.activo === true;
+  const { data: u } = await db.from('usuarios').select('id,email').eq('id', req.params.id).maybeSingle();
+  if (!u) return res.status(404).json({ error: 'Usuario no encontrado' });
+  if (esAdmin(u.email) && !activo) return res.status(400).json({ error: 'No se puede desactivar al administrador' });
+  const { error } = await db.from('usuarios').update({ activo }).eq('id', u.id);
+  if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo actualizar el usuario' }); }
+  if (!activo) await db.from('sesiones').delete().eq('usuario_id', u.id); // cierra sus sesiones abiertas
+  res.json({ ok: true });
+});
+
+app.delete('/api/admin/usuarios/:id', soloAdmin, async (req, res) => {
+  const { data: u } = await db.from('usuarios').select('id,email').eq('id', req.params.id).maybeSingle();
+  if (!u) return res.status(404).json({ error: 'Usuario no encontrado' });
+  if (esAdmin(u.email)) return res.status(400).json({ error: 'No se puede eliminar al administrador' });
+  await db.from('sesiones').delete().eq('usuario_id', u.id);
+  const { error } = await db.from('usuarios').delete().eq('id', u.id);
+  if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo eliminar el usuario' }); }
+  res.json({ ok: true });
+});
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'No encontrado' }));
 

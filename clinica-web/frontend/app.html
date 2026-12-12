@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guía Clínica Odontológica</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <script>if (!sessionStorage.getItem('token')) location.replace('index.html');</script>
 </head>
 <body hidden>
@@ -11,6 +11,7 @@
   <nav id="tabs">
     <button data-t="signos" class="on">Signos vitales</button><button data-t="adultos">Fármacos adultos</button>
     <button data-t="pediatrico">Fármacos pediátricos</button>
+    <button data-t="admin" id="tab-admin" hidden>Administración</button>
   </nav>
   <main>
     <p id="aviso" class="error"></p>
@@ -49,11 +50,28 @@
         <label>Frecuencia<select id="pe-frec"></select></label><label>Días<input id="pe-dias" type="number" min="1"></label></div>
       <div id="pe-out" class="res"></div><button class="btn" id="pe-add">Agregar a receta</button></div></section>
 
+    <section id="t-admin" class="tab">
+      <div class="card"><h2>Agregar usuario</h2>
+        <div class="grid">
+          <label>Correo electrónico<input id="u-email" type="email" placeholder="correo@dominio.cl" autocomplete="off"></label>
+          <label>Contraseña (mín. 8 caracteres)<input id="u-pass" type="text" autocomplete="new-password"></label>
+          <label><span>&nbsp;</span><button class="btn" id="u-add" type="button">Crear usuario</button></label>
+        </div>
+        <p id="u-aviso" class="muted"></p>
+      </div>
+      <div class="card"><h2>Usuarios</h2>
+        <div class="scroll"><table id="u-tabla">
+          <thead><tr><th>Correo</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
     <div class="card" id="rcard"><h2>Receta en preparación</h2><div id="receta" class="res">Aún no hay fármacos agregados.</div>
       <div class="row"><button class="btn" id="r-copy">Copiar texto</button><button class="btn sec" id="r-clear">Vaciar</button></div>
       <p class="muted" style="font-size:.8rem">Herramienta de apoyo: la prescripción final es responsabilidad del profesional tratante.</p></div>
   </main>
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
-  <script src="js/config.js?v=10"></script><script src="js/api.js?v=10"></script><script src="js/app.js?v=10"></script>
+  <script src="js/config.js?v=11"></script><script src="js/api.js?v=11"></script><script src="js/app.js?v=11"></script>
 </body>
 </html>
