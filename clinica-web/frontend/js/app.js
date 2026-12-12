@@ -299,14 +299,14 @@ const fecha = s => s ? new Date(s).toLocaleDateString('es-CL', { day: '2-digit',
 
 async function cargarUsuarios() {
   const { usuarios } = await api('/api/admin/usuarios');
-  $('#u-tabla tbody').innerHTML = usuarios.map(u => {
+  $('#u-tabla tbody').innerHTML = usuarios.map((u, i) => {
     const estado = u.activo ? '<span class="chip OK">Activo</span>' : '<span class="chip NO">Inactivo</span>';
     const rol = u.admin ? ' <span class="chip">Admin</span>' : '';
     const botones = [`<button class="btn sec mini" data-editar="${u.id}" data-email="${esc(u.email)}"${u.admin ? ' data-admin="1"' : ''}>Editar</button>`];
     if (!u.admin) botones.push(
       `<button class="btn sec mini" data-toggle="${u.id}" data-activo="${u.activo ? '1' : ''}">${u.activo ? 'Desactivar' : 'Activar'}</button>`,
       `<button class="btn sec mini" data-eliminar="${u.id}" data-email="${esc(u.email)}">Eliminar</button>`);
-    return `<tr><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${botones.join(' ')}</td></tr>`;
+    return `<tr><td>${i + 1}</td><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${botones.join(' ')}</td></tr>`;
   }).join('');
 }
 
