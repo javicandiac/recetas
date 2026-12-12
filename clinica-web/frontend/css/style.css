@@ -61,6 +61,9 @@ header{
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid rgba(0,0,0,.08);
 }
+/* El header de la app queda sobre el fondo: transparente arriba, translúcido al hacer scroll */
+.app header{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.app header.scrolled{background:var(--glass);border-bottom-color:rgba(0,0,0,.08);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 header strong{font-size:1rem;font-weight:600;letter-spacing:-.01em}
 header span{font-size:.85rem;margin-right:.6rem;color:var(--mut)}
 header .btn{background:#e8e8ed;color:var(--tx);padding:.35rem .9rem;font-size:.85rem}

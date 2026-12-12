@@ -7,6 +7,12 @@ const datos = {}; let receta = [];
 const opciones = (sel, items) => { $(sel).innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t ?? v)}</option>`).join(''); };
 
 // ---------------- Sesión y pestañas ----------------
+// El header va transparente sobre el fondo y se vuelve translúcido al hacer scroll.
+const cabecera = $('header');
+const pintarCabecera = () => cabecera.classList.toggle('scrolled', window.scrollY > 8);
+addEventListener('scroll', pintarCabecera, { passive: true });
+pintarCabecera();
+
 $('#salir').onclick = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } catch {} sessionStorage.clear(); location.href = 'index.html'; };
 $('#tabs').onclick = e => {
   const t = e.target.dataset.t; if (!t) return;
