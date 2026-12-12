@@ -36,6 +36,15 @@ app.post('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 10, messa
   await db.from('sesiones').delete().lt('expira_en', new Date().toISOString()); // limpia vencidas
   const { error } = await db.from('sesiones').insert({ token_hash: hash(token), usuario_id: u.id, expira_en: new Date(Date.now() + HORAS * 3600e3).toISOString() });
   if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo iniciar sesión' }); }
+  // Registro del ingreso para el apartado "Conexiones" (no bloquea el inicio de sesión si falla).
+  try {
+    const { error: errCx } = await db.from('conexiones').insert({
+      usuario_id: u.id, email: u.email,
+      ip: String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.ip || null,
+      agente: String(req.headers['user-agent'] || '').slice(0, 200) || null
+    });
+    if (errCx) console.error('No se pudo registrar la conexión:', errCx.message);
+  } catch (e) { console.error('No se pudo registrar la conexión:', e.message); }
   res.json({ token, email: u.email });
 });
 
@@ -158,6 +167,13 @@ app.delete('/api/admin/sugerencias/:id', soloAdmin, async (req, res) => {
   const { error } = await db.from('sugerencias').delete().eq('id', req.params.id);
   if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo eliminar la sugerencia' }); }
   res.json({ ok: true });
+});
+
+// ---------- Conexiones: últimos ingresos; solo el administrador puede verlos ----------
+app.get('/api/admin/conexiones', soloAdmin, async (_req, res) => {
+  const { data, error } = await db.from('conexiones').select('id,email,ip,agente,creado_en').order('creado_en', { ascending: false }).limit(100);
+  if (error) { console.error(error); return res.status(500).json({ error: 'Error al leer las conexiones' }); }
+  res.json({ conexiones: data });
 });
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'No encontrado' }));

@@ -16,6 +16,7 @@
     <button data-t="pediatrico">Fármacos pediátricos</button>
     <button data-t="sugerencias">Sugerencias</button>
     <button data-t="admin" id="tab-admin" hidden>Administración</button>
+    <button data-t="conexiones" id="tab-conexiones" hidden>Conexiones</button>
   </nav>
   <main>
     <p class="aviso-legal"><strong>Herramienta de apoyo clínico.</strong> Orienta y agiliza tus decisiones de manejo, pero no reemplaza el criterio clínico ni la responsabilidad del profesional tratante.</p>
@@ -89,6 +90,17 @@
       </div>
     </section>
 
+    <section id="t-conexiones" class="tab">
+      <div class="card"><h2>Últimas conexiones</h2>
+        <p class="muted">Últimos 100 ingresos: usuario, fecha y hora, dirección IP y dispositivo. Solo visible para el administrador.</p>
+        <p id="cx-aviso" class="muted"></p>
+        <div class="scroll"><table id="cx-tabla">
+          <thead><tr><th>#</th><th>Correo</th><th>Fecha y hora</th><th>IP</th><th>Dispositivo</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
     <div class="card" id="rcard"><h2>Receta en preparación</h2><div id="receta" class="res">Aún no hay fármacos agregados.</div>
       <div class="row"><button class="btn" id="r-copy">Copiar texto</button><button class="btn sec" id="r-clear">Vaciar</button></div>
       <p class="muted" style="font-size:.8rem">Herramienta de apoyo: la prescripción final es responsabilidad del profesional tratante.</p></div>
@@ -104,6 +116,6 @@
     </form>
   </dialog>
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
-  <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script><script src="js/app.js?v=18"></script>
+  <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script><script src="js/app.js?v=19"></script>
 </body>
 </html>

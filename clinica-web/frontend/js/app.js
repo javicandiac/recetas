@@ -318,8 +318,26 @@ async function cargarSugerencias() {
     : '<tr><td colspan="4" class="muted">Aún no hay sugerencias.</td></tr>';
 }
 
+// Dispositivo a partir del agente del navegador (Chrome · Android, Safari · iOS, …).
+const dispositivo = ag => {
+  if (!ag) return '—';
+  const nav = /Edg\//.test(ag) ? 'Edge' : /OPR\//.test(ag) ? 'Opera' : /Chrome\//.test(ag) ? 'Chrome' : /Firefox\//.test(ag) ? 'Firefox' : /Safari\//.test(ag) ? 'Safari' : 'Otro';
+  const so = /Android/.test(ag) ? 'Android' : /iPhone|iPad|iPod/.test(ag) ? 'iOS' : /Windows/.test(ag) ? 'Windows' : /Mac OS X/.test(ag) ? 'macOS' : /Linux/.test(ag) ? 'Linux' : '—';
+  return `${nav} · ${so}`;
+};
+const fechaHora = s => s ? new Date(s).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+
+async function cargarConexiones() {
+  const { conexiones } = await api('/api/admin/conexiones');
+  const tb = $('#cx-tabla tbody');
+  tb.innerHTML = conexiones.length
+    ? conexiones.map((c, i) => `<tr><td>${i + 1}</td><td>${esc(c.email || '—')}</td><td>${fechaHora(c.creado_en)}</td><td>${esc(c.ip || '—')}</td><td>${esc(dispositivo(c.agente))}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="muted">Aún no hay conexiones registradas.</td></tr>';
+}
+
 function iniciarAdmin() {
   $('#tab-admin').hidden = false;
+  $('#tab-conexiones').hidden = false;
   const modal = $('#u-modal');
   $('#u-add').onclick = async () => {
     const email = $('#u-email').value.trim(), password = $('#u-pass').value, aviso = $('#u-aviso');
@@ -375,6 +393,7 @@ function iniciarAdmin() {
   };
   cargarUsuarios().catch(e => $('#u-aviso').textContent = e.message);
   cargarSugerencias().catch(e => $('#sg-admin-aviso').textContent = e.message);
+  cargarConexiones().catch(e => $('#cx-aviso').textContent = e.message);
 }
 
 // ---------------- Inicio ----------------
