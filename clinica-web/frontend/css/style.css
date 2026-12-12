@@ -16,6 +16,8 @@ body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:url("../img/fondo.jpg?v=6") center/cover no-repeat;
 }
+/* Fondo propio de la app (ya con sesión iniciada) */
+body.app::before{background-image:url("../img/fondo-app.jpg?v=1")}
 ::selection{background:rgba(26,5,130,.2)}
 h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:.2rem 0}
 h2{font-size:1.15rem;font-weight:600;letter-spacing:-.01em;margin:0 0 .9rem}
