@@ -19,6 +19,7 @@ $('#tabs').onclick = e => {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === e.target));
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   $('#rcard').hidden = !['adultos', 'pediatrico'].includes(t);
+  if (t === 'imprimir') pintarRx(); // fecha automática y receta vigente
 };
 
 // ---------------- Signos vitales (reglas de la hoja REGISTRO_PACIENTES) ----------------
@@ -273,11 +274,53 @@ function calcPediatrico() {
 }
 
 // ---------------- Receta ----------------
-function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; }
-$('#ad-add').onclick = () => { if (adActual?.linea) { receta.push(adActual.linea); pintarReceta(); } };
-$('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea); pintarReceta(); } };
-$('#r-clear').onclick = () => { receta = []; pintarReceta(); };
+const tiposReceta = []; // 'adultos' / 'pediatrico' por cada línea agregada (define el título de la receta)
+function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; pintarRx(); }
+$('#ad-add').onclick = () => { if (adActual?.linea) { receta.push(adActual.linea); tiposReceta.push('adultos'); pintarReceta(); } };
+$('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea); tiposReceta.push('pediatrico'); pintarReceta(); } };
+$('#r-clear').onclick = () => { receta = []; tiposReceta.length = 0; pintarReceta(); };
 $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipboard.writeText('Rp.\n' + $('#receta').textContent); $('#r-copy').textContent = '¡Copiado!'; setTimeout(() => $('#r-copy').textContent = 'Copiar texto', 1500); } };
+
+// ---------------- Receta imprimible ----------------
+// Los datos del paciente NUNCA se guardan en la plataforma: solo viven en esta pantalla.
+// Del profesional sí se recuerdan en este navegador (localStorage) para no reescribirlos.
+const RX_PRO = ['rx-pro', 'rx-tel', 'rx-pro-rut', 'rx-sis'];
+const rxGuardar = () => { const o = {}; RX_PRO.forEach(id => { o[id] = $('#' + id).value; }); try { localStorage.setItem('rx_pro', JSON.stringify(o)); } catch {} };
+const rxCargar = () => { try { const o = JSON.parse(localStorage.getItem('rx_pro') || '{}'); RX_PRO.forEach(id => { if (o[id]) $('#' + id).value = o[id]; }); } catch {} };
+const rxFirma = () => { $('#rx-firma-rut').textContent = $('#rx-pro-rut').value.trim() || '—'; $('#rx-firma-nom').textContent = $('#rx-pro').value.trim() || 'Cirujano Dentista'; };
+// Separa cada línea de la receta en medicamento (destacado) y posología.
+function rxItem(linea) {
+  const t = linea.replace(/^Rp\/ /, '').trim(), ls = t.split('\n').map(s => s.trim()).filter(Boolean);
+  if (ls.length > 1) return { med: ls[0], pos: ls.slice(1).join(' ') };
+  const i = t.lastIndexOf(' — ');
+  return i < 0 ? { med: t, pos: '' } : { med: t.slice(0, i), pos: t.slice(i + 3) };
+}
+function pintarRx() {
+  $('#rx-fecha').textContent = 'Fecha: ' + new Date().toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const t = new Set(tiposReceta);
+  const sufijo = t.size > 1 ? ' — MIXTA' : t.has('pediatrico') ? ' — PEDIÁTRICA' : t.has('adultos') ? ' — ADULTOS' : '';
+  $('#rx-titulo').textContent = 'Receta médica / odontológica' + sufijo;
+  $('#rx-items').innerHTML = receta.length
+    ? receta.map(l => { const { med, pos } = rxItem(l); return `<li><strong>${esc(med)}</strong>${pos ? `<div>${esc(pos)}</div>` : ''}</li>`; }).join('')
+    : '<li class="vacio">Aún no hay fármacos agregados. Agrégalos desde las calculadoras de adultos o pediátricos.</li>';
+}
+RX_PRO.forEach(id => $('#' + id).addEventListener('input', () => { rxGuardar(); rxFirma(); }));
+rxCargar(); rxFirma();
+$('#rx-print').onclick = () => window.print();
+$('#rx-pdf').onclick = () => {
+  const aviso = $('#rx-aviso');
+  if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF. Usa "Imprimir" y elige "Guardar como PDF".');
+  aviso.textContent = 'Generando PDF…';
+  const paciente = ($('#rx-pac').value.trim() || 'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/gi, '_');
+  html2pdf().set({
+    margin: 10, image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['avoid-all', 'css'] }
+  }).from($('#rx')).save(`receta_${paciente}.pdf`)
+    .then(() => aviso.textContent = 'PDF descargado.')
+    .catch(e => aviso.textContent = 'No se pudo generar el PDF: ' + e.message);
+};
 
 // ---------------- Sugerencias (las envía cualquier usuario; llegan al panel de administración) ----------------
 $('#sg-enviar').onclick = async () => {

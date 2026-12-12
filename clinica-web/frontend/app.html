@@ -5,7 +5,7 @@
   <title>Guía Clínica Odontológica</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=1">
   <link rel="apple-touch-icon" href="img/favicon.png?v=1">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <script>if (!sessionStorage.getItem('token')) location.replace('index.html');</script>
 </head>
 <body class="app">
@@ -14,6 +14,7 @@
   <nav id="tabs">
     <button data-t="signos" class="on">Signos vitales</button><button data-t="adultos">Fármacos adultos</button>
     <button data-t="pediatrico">Fármacos pediátricos</button>
+    <button data-t="imprimir">Receta imprimible</button>
     <button data-t="sugerencias">Sugerencias</button>
     <button data-t="admin" id="tab-admin" hidden>Administración</button>
     <button data-t="conexiones" id="tab-conexiones" hidden>Conexiones</button>
@@ -101,6 +102,43 @@
       </div>
     </section>
 
+    <section id="t-imprimir" class="tab">
+      <div class="card no-print"><h2>Receta imprimible</h2>
+        <p class="muted">Completa los datos directamente sobre la receta y descárgala o imprímela. Los datos del paciente <strong>no se guardan</strong> en la plataforma: solo quedan en esta pantalla. Sí se recuerdan en este navegador tus datos de profesional.</p>
+        <div class="row"><button class="btn" id="rx-pdf">Descargar PDF</button><button class="btn sec" id="rx-print">Imprimir</button></div>
+        <p id="rx-aviso" class="muted"></p>
+      </div>
+      <div class="rx" id="rx">
+        <div class="rx-head"><span id="rx-titulo">Receta médica / odontológica</span><span id="rx-fecha">Fecha: —</span></div>
+        <div class="rx-sub">
+          <div class="rx-celda"><span class="k">Cirujano Dentista:</span><input id="rx-pro" placeholder="Nombre del profesional" autocomplete="off"></div>
+          <div class="rx-celda"><span class="k">Tel:</span><input id="rx-tel" placeholder="+56 9 …" autocomplete="off"></div>
+        </div>
+        <div class="rx-sub">
+          <div class="rx-celda"><span class="k">RUT profesional:</span><input id="rx-pro-rut" placeholder="00.000.000-0" autocomplete="off"></div>
+          <div class="rx-celda"><span class="k">Registro SIS:</span><input id="rx-sis" placeholder="N° de registro" autocomplete="off"></div>
+        </div>
+        <div class="rx-fila">
+          <label class="rx-f"><span class="k">Paciente:</span><input id="rx-pac" placeholder="Nombre completo" autocomplete="off"></label>
+          <label class="rx-f"><span class="k">RUT:</span><input id="rx-pac-rut" placeholder="00.000.000-0" autocomplete="off"></label>
+          <label class="rx-f corto"><span class="k">Edad:</span><input id="rx-edad" placeholder="años" autocomplete="off"></label>
+        </div>
+        <div class="rx-fila">
+          <label class="rx-f"><span class="k">Diagnóstico:</span><input id="rx-diag" placeholder="Diagnóstico" autocomplete="off"></label>
+          <label class="rx-f"><span class="k">Alergias:</span><input id="rx-alergias" placeholder="Sin alergias conocidas" autocomplete="off"></label>
+        </div>
+        <p class="rx-rp">Rp.</p>
+        <ol class="rx-items" id="rx-items"></ol>
+        <p class="rx-ind-tit">Indicaciones Generales (Editable):</p>
+        <textarea id="rx-ind" class="rx-ind" rows="4"></textarea>
+        <div class="rx-firma">
+          <div class="rx-rule"></div>
+          <p class="rx-firma-rut">| RUT: <span id="rx-firma-rut">—</span></p>
+          <p class="rx-firma-nom" id="rx-firma-nom">Cirujano Dentista</p>
+        </div>
+      </div>
+    </section>
+
     <div class="card" id="rcard"><h2>Receta en preparación</h2><div id="receta" class="res">Aún no hay fármacos agregados.</div>
       <div class="row"><button class="btn" id="r-copy">Copiar texto</button><button class="btn sec" id="r-clear">Vaciar</button></div>
       <p class="muted" style="font-size:.8rem">Herramienta de apoyo: la prescripción final es responsabilidad del profesional tratante.</p></div>
@@ -116,6 +154,8 @@
     </form>
   </dialog>
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
-  <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script><script src="js/app.js?v=19"></script>
+  <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" defer></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>
