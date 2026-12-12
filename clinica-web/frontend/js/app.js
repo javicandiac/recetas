@@ -99,15 +99,53 @@ function alertaHiperglicemia() {
   return { titulo, params, criterios, acciones, crit, ids: ['hgt'] };
 }
 
-function evaluarSignos() {
-  const grupo = $('#s-grupo'); let h = '';
-  if (grupo.selectedIndex < 3) { // la guía automática está definida para adolescente/adulto
-    const col = grupo.selectedIndex + 1;
-    h = `<p class="nota">La evaluación automática SEGURO / PRECAUCIÓN / DERIVAR de la guía aplica a adolescentes y adultos. Para este grupo compare con los rangos normales de referencia:</p><table><tr><th>Parámetro</th><th>${esc(grupo.value)}</th></tr>` +
-      datos.gu.filter(g => g.seccion.startsWith('A. SIGNOS VITALES')).map(g => `<tr><td>${esc(g.fila[0])}</td><td>${esc(g.fila[col])}</td></tr>`).join('') + '</table>';
-    textoSignos = '';
-    return $('#s-out').innerHTML = h;
+// Rango normal por edad de la tabla "A. SIGNOS VITALES" ("100-160", "36,5-37,5", "< 120").
+function rangoEdad(texto) {
+  const t = String(texto ?? '').replace(/,/g, '.'); let m;
+  if ((m = t.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/))) return { min: +m[1], max: +m[2] };
+  if ((m = t.match(/<\s*(\d+(?:\.\d+)?)/))) return { max: +m[1] };
+  if ((m = t.match(/>\s*(\d+(?:\.\d+)?)/))) return { min: +m[1] };
+  return null;
+}
+// Parámetros con rango propio por edad en la tabla pediátrica.
+const PED_TABLA = [['fc', 'Frecuencia Cardiaca', 'lpm'], ['fr', 'Frecuencia Respiratoria', 'rpm'], ['temp', 'Temperatura Axilar', '°C'], ['pas', 'Presion Arterial Sistolica', 'mmHg'], ['pad', 'Presion Arterial Diastolica', 'mmHg']];
+const PED_EXTRA = ['spo2', 'hgt', 'inr']; // la tabla no los define por edad: se evalúan con el criterio general
+const rangosRef = (grupo, col) => `<p class="nota">Rangos normales de referencia — ${esc(grupo.value)}:</p><table><tr><th>Parámetro</th><th>${esc(grupo.value)}</th></tr>` +
+  datos.gu.filter(g => g.seccion.startsWith('A. SIGNOS VITALES')).map(g => `<tr><td>${esc(g.fila[0])}</td><td>${esc(g.fila[col])}</td></tr>`).join('') + '</table>';
+
+// Lactantes y niños: veredicto según los rangos normales por edad de la tabla.
+function evaluarPediatrico(grupo) {
+  const col = grupo.selectedIndex + 1, tabla = datos.gu.filter(g => g.seccion.startsWith('A. SIGNOS VITALES'));
+  let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '', detalle = '';
+  if (global === 'NO') notas += 'Síntomas de alarma sistémica: no indicada la atención, derivar.\n';
+  for (const [id, et, un] of PED_TABLA) {
+    const raw = $('#s-' + id).value; if (raw === '') continue;
+    const v = Number(raw), f = tabla.find(g => String(g.fila[0]).startsWith(et)), r = f ? rangoEdad(f.fila[col]) : null;
+    const est = !r || ((r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max)) ? 'OK' : 'NO';
+    const estTxt = est === 'OK' ? 'Seguro' : 'Fuera de rango';
+    chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
+    detalle += `${et}: ${v} ${un} (${estTxt})\n`;
+    if (est === 'NO') { notas += `• ${et}: ${v} ${un}, fuera del rango normal para la edad (${f.fila[col]}).\n`; global = 'NO'; }
   }
+  for (const id of PED_EXTRA) { // SpO₂, HGT e INR: mismos criterios generales que en adultos
+    const raw = $('#s-' + id).value; if (raw === '') continue;
+    const [, et, un, no, pre] = REGLAS.find(r => r[0] === id), v = Number(raw);
+    const est = no(v) ? 'NO' : pre(v) ? 'PREC' : 'OK';
+    const estTxt = est === 'OK' ? 'Seguro' : est === 'PREC' ? 'Precaución' : 'Derivar';
+    chips += `<span class="chip ${est}">${et}: ${v} ${un} · ${estTxt}</span>`;
+    detalle += `${et}: ${v} ${un} (${estTxt})\n`;
+    if (est !== 'OK') notas += `• ${et}: ${estTxt.toLowerCase()} (criterio general, la tabla no fija rangos por edad).\n`;
+    if (est === 'NO' || (est === 'PREC' && global === 'OK')) global = est;
+  }
+  if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = `<p class="nota">Ingrese los signos vitales para evaluar. La referencia de este grupo es:</p>` + rangosRef(grupo, col); }
+  const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
+  textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n`;
+  $('#s-out').innerHTML = `<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>` + rangosRef(grupo, col);
+}
+
+function evaluarSignos() {
+  const grupo = $('#s-grupo');
+  if (grupo.selectedIndex < 3) return evaluarPediatrico(grupo); // lactante y niños: rango normal por edad
   let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '', detalle = '';
   if (global === 'NO') notas += 'Síntomas de alarma sistémica: no indicada la atención, derivar.\n';
   const alertas = [alertaHipertension(), alertaHipotension(), alertaHiperglicemia(), alertaHipoglicemia()].filter(Boolean);
