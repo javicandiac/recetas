@@ -7,11 +7,11 @@ const datos = {}; let receta = [];
 const opciones = (sel, items) => { $(sel).innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t ?? v)}</option>`).join(''); };
 
 // ---------------- Sesión y pestañas ----------------
-// El header va transparente sobre el fondo y se vuelve translúcido al hacer scroll.
+// El fondo de la app arranca justo debajo del header (mide su alto real).
 const cabecera = $('header');
-const pintarCabecera = () => cabecera.classList.toggle('scrolled', window.scrollY > 8);
-addEventListener('scroll', pintarCabecera, { passive: true });
-pintarCabecera();
+const ajustarCabecera = () => document.documentElement.style.setProperty('--cab', cabecera.offsetHeight + 'px');
+ajustarCabecera();
+addEventListener('resize', ajustarCabecera, { passive: true });
 
 $('#salir').onclick = async () => { try { await api('/api/auth/logout', { method: 'POST' }); } catch {} sessionStorage.clear(); location.href = 'index.html'; };
 $('#tabs').onclick = e => {

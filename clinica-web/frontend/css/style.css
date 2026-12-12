@@ -16,8 +16,8 @@ body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:url("../img/fondo.jpg?v=6") center/cover no-repeat;
 }
-/* Fondo propio de la app (ya con sesión iniciada) */
-body.app::before{background-image:url("../img/fondo-app.jpg?v=1")}
+/* Fondo propio de la app (ya con sesión iniciada): arranca justo debajo del header */
+body.app::before{top:var(--cab,56px);background-image:url("../img/fondo-app.jpg?v=1")}
 ::selection{background:rgba(26,5,130,.2)}
 h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:.2rem 0}
 h2{font-size:1.15rem;font-weight:600;letter-spacing:-.01em;margin:0 0 .9rem}
@@ -61,9 +61,6 @@ header{
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid rgba(0,0,0,.08);
 }
-/* El header de la app queda sobre el fondo: transparente arriba, translúcido al hacer scroll */
-.app header{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.app header.scrolled{background:var(--glass);border-bottom-color:rgba(0,0,0,.08);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 header strong{font-size:1rem;font-weight:600;letter-spacing:-.01em}
 header span{font-size:.85rem;margin-right:.6rem;color:var(--mut)}
 header .btn{background:#e8e8ed;color:var(--tx);padding:.35rem .9rem;font-size:.85rem}
