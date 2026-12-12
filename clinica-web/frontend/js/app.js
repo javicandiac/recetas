@@ -180,6 +180,7 @@ const AD_FREC = {
   'Diclofenaco — Comprimidos 50 mg': 3,
   'Naproxeno Sódico — Comprimidos 550 mg': 2,
   'Ketorolaco — Comprimidos 10 mg': 4,
+  'Ketorolaco Sublingual — Comp. sublingual 30 mg': 3,
   'Clonixinato de Lisina — Comp. 125 mg': 3,
   'Ácido Mefenámico — Comp./Cáps. 500 mg': 3,
   'Piroxicam — Comp. dispersables / Cáps. 20 mg': 1,
@@ -240,6 +241,21 @@ $('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea
 $('#r-clear').onclick = () => { receta = []; pintarReceta(); };
 $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipboard.writeText('Rp.\n' + $('#receta').textContent); $('#r-copy').textContent = '¡Copiado!'; setTimeout(() => $('#r-copy').textContent = 'Copiar texto', 1500); } };
 
+// ---------------- Sugerencias (las envía cualquier usuario; llegan al panel de administración) ----------------
+$('#sg-enviar').onclick = async () => {
+  const titulo = $('#sg-titulo').value.trim(), mensaje = $('#sg-mensaje').value.trim(), aviso = $('#sg-aviso');
+  if (titulo.length < 3) return aviso.textContent = 'Escribe un título (mín. 3 caracteres).';
+  if (mensaje.length < 5) return aviso.textContent = 'Escribe un mensaje (mín. 5 caracteres).';
+  const btn = $('#sg-enviar');
+  btn.disabled = true; aviso.textContent = 'Enviando…';
+  try {
+    await api('/api/sugerencias', { method: 'POST', body: JSON.stringify({ titulo, mensaje }) });
+    $('#sg-titulo').value = ''; $('#sg-mensaje').value = '';
+    aviso.textContent = '¡Gracias! Tu sugerencia fue enviada al panel de administración.';
+  } catch (e) { aviso.textContent = e.message; }
+  btn.disabled = false;
+};
+
 // ---------------- Administración (visible solo para el correo administrador) ----------------
 const fecha = s => s ? new Date(s).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
@@ -254,6 +270,14 @@ async function cargarUsuarios() {
       `<button class="btn sec mini" data-eliminar="${u.id}" data-email="${esc(u.email)}">Eliminar</button>`);
     return `<tr><td>${esc(u.email)}${rol}</td><td>${estado}</td><td>${fecha(u.creado_en)}</td><td class="acciones">${botones.join(' ')}</td></tr>`;
   }).join('');
+}
+
+async function cargarSugerencias() {
+  const { sugerencias } = await api('/api/admin/sugerencias');
+  const tb = $('#sg-tabla tbody');
+  tb.innerHTML = sugerencias.length
+    ? sugerencias.map(s => `<tr><td>${fecha(s.creado_en)}</td><td>${esc(s.email || '—')}</td><td><strong>${esc(s.titulo)}</strong>\n${esc(s.mensaje)}</td><td class="acciones"><button class="btn sec mini" data-del-sg="${s.id}">Eliminar</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="muted">Aún no hay sugerencias.</td></tr>';
 }
 
 function iniciarAdmin() {
@@ -305,7 +329,14 @@ function iniciarAdmin() {
     } catch (e) { aviso.textContent = e.message; }
   };
   $('#e-cancel').onclick = () => modal.close();
+  $('#sg-tabla').onclick = async e => {
+    const b = e.target.closest('button'); if (!b || !b.dataset.delSg) return;
+    if (!confirm('¿Eliminar esta sugerencia?')) return;
+    try { await api('/api/admin/sugerencias/' + b.dataset.delSg, { method: 'DELETE' }); await cargarSugerencias(); }
+    catch (err) { alert(err.message); }
+  };
   cargarUsuarios().catch(e => $('#u-aviso').textContent = e.message);
+  cargarSugerencias().catch(e => $('#sg-admin-aviso').textContent = e.message);
 }
 
 // ---------------- Inicio ----------------

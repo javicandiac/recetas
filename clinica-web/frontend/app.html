@@ -5,7 +5,7 @@
   <title>Guía Clínica Odontológica</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=1">
   <link rel="apple-touch-icon" href="img/favicon.png?v=1">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <script>if (!sessionStorage.getItem('token')) location.replace('index.html');</script>
 </head>
 <body class="app">
@@ -14,6 +14,7 @@
   <nav id="tabs">
     <button data-t="signos" class="on">Signos vitales</button><button data-t="adultos">Fármacos adultos</button>
     <button data-t="pediatrico">Fármacos pediátricos</button>
+    <button data-t="sugerencias">Sugerencias</button>
     <button data-t="admin" id="tab-admin" hidden>Administración</button>
   </nav>
   <main>
@@ -53,6 +54,16 @@
         <label>Frecuencia<select id="pe-frec"></select></label><label>Días<input id="pe-dias" type="number" min="1"></label></div>
       <div id="pe-out" class="res"></div><button class="btn" id="pe-add">Agregar a receta</button></div></section>
 
+    <section id="t-sugerencias" class="tab">
+      <div class="card"><h2>Enviar una sugerencia</h2>
+        <p class="muted" style="font-size:.85rem">¿Falta un medicamento, hay un error en los signos vitales o quieres proponer una mejora? Escríbelo y llegará al panel de administración junto con tu correo.</p>
+        <label>Título<input id="sg-titulo" type="text" maxlength="120" placeholder="Ej.: Falta ketorolaco sublingual" autocomplete="off"></label>
+        <label>Mensaje<textarea id="sg-mensaje" rows="5" maxlength="2000" placeholder="Describe tu sugerencia con el mayor detalle posible."></textarea></label>
+        <div class="row"><button class="btn" id="sg-enviar" type="button">Enviar sugerencia</button></div>
+        <p id="sg-aviso" class="muted"></p>
+      </div>
+    </section>
+
     <section id="t-admin" class="tab">
       <div class="card"><h2>Agregar usuario</h2>
         <div class="grid">
@@ -65,6 +76,13 @@
       <div class="card"><h2>Usuarios</h2>
         <div class="scroll"><table id="u-tabla">
           <thead><tr><th>Correo</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card"><h2>Sugerencias recibidas</h2>
+        <p id="sg-admin-aviso" class="muted"></p>
+        <div class="scroll"><table id="sg-tabla">
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Sugerencia</th><th></th></tr></thead>
           <tbody></tbody>
         </table></div>
       </div>
@@ -85,6 +103,6 @@
     </form>
   </dialog>
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
-  <script src="js/config.js?v=15"></script><script src="js/api.js?v=15"></script><script src="js/app.js?v=15"></script>
+  <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script><script src="js/app.js?v=16"></script>
 </body>
 </html>

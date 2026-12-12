@@ -595,6 +595,23 @@
   "Unidad Plural": "COMPRIMIDOS"
  },
  {
+  "Clave Selección": "Ketorolaco Sublingual — Comp. sublingual 30 mg",
+  "Fármaco": "Ketorolaco Trometamol",
+  "Presentación Estándar": "Comprimidos sublinguales 30 mg",
+  "Dosis Sugerida": 30,
+  "Unidad Dosis": "mg",
+  "Conc. por Unidad": 30,
+  "Unidad Dispensada": "comp.",
+  "Vía": "vía sublingual",
+  "Dosis Máx. Día": 90,
+  "Días Sugeridos": 3,
+  "Indicación Habitual": "Disolver bajo la lengua sin masticar ni tragar. Uso máximo 5 días. Alto riesgo gastrolesivo y renal.",
+  "Encabezado Receta": "Ketorolaco 30 mg sublingual, comprimidos",
+  "Verbo Receta": "DISOLVER BAJO LA LENGUA",
+  "Unidad Singular": "COMPRIMIDO",
+  "Unidad Plural": "COMPRIMIDOS"
+ },
+ {
   "Clave Selección": "Clonixinato de Lisina — Comp. 125 mg",
   "Fármaco": "Clonixinato de Lisina",
   "Presentación Estándar": "Comprimidos 125 mg",

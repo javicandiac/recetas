@@ -136,6 +136,30 @@ app.delete('/api/admin/usuarios/:id', soloAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
+// ---------- Sugerencias: cualquier usuario activo puede enviarlas; las revisa el administrador ----------
+app.post('/api/sugerencias', async (req, res) => {
+  const titulo = String(req.body.titulo || '').trim();
+  const mensaje = String(req.body.mensaje || '').trim();
+  if (titulo.length < 3) return res.status(400).json({ error: 'Escribe un título (mín. 3 caracteres)' });
+  if (mensaje.length < 5) return res.status(400).json({ error: 'Escribe un mensaje (mín. 5 caracteres)' });
+  if (titulo.length > 120 || mensaje.length > 2000) return res.status(400).json({ error: 'El título o el mensaje superan el largo permitido' });
+  const { error } = await db.from('sugerencias').insert({ usuario_id: req.user.id, email: req.user.email, titulo, mensaje });
+  if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo enviar la sugerencia' }); }
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/sugerencias', soloAdmin, async (_req, res) => {
+  const { data, error } = await db.from('sugerencias').select('id,email,titulo,mensaje,creado_en').order('creado_en', { ascending: false });
+  if (error) { console.error(error); return res.status(500).json({ error: 'Error al leer sugerencias' }); }
+  res.json({ sugerencias: data });
+});
+
+app.delete('/api/admin/sugerencias/:id', soloAdmin, async (req, res) => {
+  const { error } = await db.from('sugerencias').delete().eq('id', req.params.id);
+  if (error) { console.error(error); return res.status(500).json({ error: 'No se pudo eliminar la sugerencia' }); }
+  res.json({ ok: true });
+});
+
 app.use('/api', (_req, res) => res.status(404).json({ error: 'No encontrado' }));
 
 // En local arranca el servidor; en Vercel se exporta la app como función serverless.

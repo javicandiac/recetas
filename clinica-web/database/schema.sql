@@ -27,6 +27,16 @@ create table if not exists public.anestesicos (
 create table if not exists public.guias (
   id serial primary key, fuente text, hoja text, seccion text, orden int, columnas jsonb, fila jsonb);
 
+-- Sugerencias enviadas por los usuarios (medicamentos faltantes, errores, mejoras). Las revisa el administrador.
+create table if not exists public.sugerencias (
+  id         uuid primary key default gen_random_uuid(),
+  usuario_id uuid references public.usuarios(id) on delete set null,
+  email      text,
+  titulo     text not null,
+  mensaje    text not null,
+  creado_en  timestamptz not null default now()
+);
+
 -- Seguridad: RLS activado y SIN políticas => la clave pública (anon) no puede leer nada.
 -- Solo el backend, con la service_role key, accede a las tablas.
 alter table public.usuarios            enable row level security;
@@ -35,5 +45,6 @@ alter table public.catalogo_adultos    enable row level security;
 alter table public.catalogo_pediatrico enable row level security;
 alter table public.anestesicos         enable row level security;
 alter table public.guias               enable row level security;
+alter table public.sugerencias         enable row level security;
 revoke all on public.usuarios, public.sesiones, public.catalogo_adultos, public.catalogo_pediatrico,
-              public.anestesicos, public.guias from anon, authenticated;
+              public.anestesicos, public.guias, public.sugerencias from anon, authenticated;
