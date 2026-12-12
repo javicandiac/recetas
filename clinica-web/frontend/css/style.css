@@ -107,6 +107,17 @@ summary::marker{color:var(--mut)}
   padding:1.5rem 1rem;margin-top:1.5rem;
   background:#ffffff;border-top:1px solid rgba(0,0,0,.07);
 }
+/* Aviso: herramienta de apoyo que no reemplaza el criterio profesional */
+.aviso-legal{
+  display:flex;align-items:center;gap:.75rem;margin:.2rem 0 1.1rem;
+  padding:.7rem 1.05rem;border:1px solid rgba(0,0,0,.05);border-radius:14px;
+  background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+  color:var(--mut);font-size:.8rem;line-height:1.45;
+}
+.aviso-legal::before{content:"";flex:0 0 3px;align-self:stretch;border-radius:99px;background:linear-gradient(180deg,var(--pri),var(--pri-h));opacity:.5}
+.aviso-legal strong{color:var(--tx);font-weight:600;letter-spacing:-.01em}
 /* Spinner de carga moderno */
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(26,5,130,.15);border-top-color:var(--pri);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
