@@ -44,6 +44,7 @@
 
     <section id="t-adultos" class="tab"><div class="card"><h2>Calculadora de prescripción — adultos</h2>
       <div class="grid"><label style="grid-column:1/-1">Fármaco y presentación<select id="ad-f"></select></label>
+        <aside id="ad-ficha" class="res" style="grid-column:1/-1" aria-live="polite"></aside>
         <label>Dosis por toma<input id="ad-dosis" type="number" step="any"></label>
         <label>Frecuencia<select id="ad-frec"></select></label><label>Días<input id="ad-dias" type="number" min="1"></label></div>
       <div id="ad-out" class="res"></div><button class="btn" id="ad-add">Agregar a receta</button></div></section>
@@ -53,6 +54,7 @@
         <label>Peso (kg)<input id="pe-peso" type="number" step="0.1"></label>
         <label><span>&nbsp;</span><button class="btn sec" id="pe-est" type="button">Estimar peso por edad</button></label></div>
       <div class="grid"><label style="grid-column:1/-1">Fármaco y presentación<select id="pe-f"></select></label>
+        <aside id="pe-ficha" class="res" style="grid-column:1/-1" aria-live="polite"></aside>
         <label id="pe-lbl"><span>Dosis</span><input id="pe-dosis" type="number" step="any"></label>
         <label>Frecuencia<select id="pe-frec"></select></label><label>Días<input id="pe-dias" type="number" min="1"></label></div>
       <div id="pe-out" class="res"></div><button class="btn" id="pe-add">Agregar a receta</button></div></section>
@@ -158,6 +160,7 @@
   <footer class="footer">© Derechos reservados</footer>
   <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" defer></script>
-  <script src="js/app.js?v=29"></script>
+  <script src="js/fichas.js?v=1"></script>
+  <script src="js/app.js?v=30"></script>
 </body>
 </html>

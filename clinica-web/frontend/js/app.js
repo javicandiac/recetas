@@ -258,6 +258,14 @@ const AD_FREC = {
   'Omeprazol — Cápsulas 20 mg': 1,
   'Esomeprazol — Comp./Cáps. 20 mg': 1,
 };
+function opcionesFarmacos(catalogo) {
+  return catalogo.map(f => [f['Clave Selección'], `${f['Clave Selección']} · ${fichaFarmaco(f['Fármaco']).familia}`])
+    .sort((a, b) => a[0].localeCompare(b[0], 'es'));
+}
+function mostrarFicha(f, grupo) {
+  const { familia, precauciones } = fichaFarmaco(f['Fármaco'], grupo === 'pe');
+  $(`#${grupo}-ficha`).innerHTML = `<strong>Familia:</strong> ${esc(familia)}\n<strong>Precauciones principales:</strong><ul>${precauciones.map(p => `<li>${esc(p)}</li>`).join('')}</ul><small>Resumen no exhaustivo. Consultar el folleto profesional vigente de la presentación.</small>`;
+}
 let adActual;
 function calcAdultos() {
   const f = adActual = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value);
@@ -271,12 +279,13 @@ function calcAdultos() {
   adActual.linea = linea;
   $('#ad-out').innerHTML = `${esc(linea)}\n${excede ? `<strong class="error">⚠ EXCEDE dosis máxima diaria (${fmt(dosis * tomas)} > ${fmt(max)})</strong>` : max > 0 ? `✓ Dentro de la dosis máxima diaria (${fmt(max)})` : '✓ Uso tópico / sin dosis máxima definida'}\n${esc(f['Indicación Habitual'] || '')}`;
 }
-function selAdulto() { const f = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value); $('#ad-dosis').value = f['Dosis Sugerida']; $('#ad-dias').value = f['Días Sugeridos']; const fr = AD_FREC[f['Clave Selección']]; if (fr) $('#ad-frec').value = fr; calcAdultos(); }
+function selAdulto() { const f = datos.ad.find(x => x['Clave Selección'] === $('#ad-f').value); mostrarFicha(f, 'ad'); $('#ad-dosis').value = f['Dosis Sugerida']; $('#ad-dias').value = f['Días Sugeridos']; const fr = AD_FREC[f['Clave Selección']]; if (fr) $('#ad-frec').value = fr; calcAdultos(); }
 
 // ---------------- Pediátrico ----------------
 let peActual;
 function selPediatrico() {
   const f = datos.pe.find(x => x['Clave Selección'] === $('#pe-f').value);
+  mostrarFicha(f, 'pe');
   $('#pe-dosis').value = f['Dosis Sugerida']; $('#pe-lbl').firstChild.textContent = `Dosis (${f['Modo Dosis']}) — ref. ${f['Rango Referencia']} `; calcPediatrico();
 }
 function calcPediatrico() {
@@ -497,7 +506,7 @@ function iniciarAdmin() {
     if (yo.admin) iniciarAdmin();
     const [ad, pe, an, gu] = await Promise.all([api('/api/catalogo/adultos'), api('/api/catalogo/pediatrico'), api('/api/catalogo/anestesicos'), api('/api/guias')]);
     Object.assign(datos, { ad, pe, an, gu });
-    opciones('#a-sel', an.map(a => [a.nombre])); opciones('#ad-f', ad.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es'))); opciones('#pe-f', pe.map(f => [f['Clave Selección']]).sort((a, b) => a[0].localeCompare(b[0], 'es')));
+    opciones('#a-sel', an.map(a => [a.nombre])); opciones('#ad-f', opcionesFarmacos(ad)); opciones('#pe-f', opcionesFarmacos(pe));
     opciones('#ad-frec', FREC.map(([t, n]) => [n, t])); opciones('#pe-frec', FREC.map(([t, n]) => [n, t]));
     $('#ad-frec').value = 3; $('#pe-frec').value = 3; $('#pe-dias').value = 7;
     $('#a-sel').onchange = $('#a-peso').oninput = calcAnestesico;
