@@ -285,7 +285,7 @@ $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipbo
 // ---------------- Receta imprimible ----------------
 // Los datos del paciente NUNCA se guardan en la plataforma: solo viven en esta pantalla.
 // Del profesional sí se recuerdan en este navegador (localStorage) para no reescribirlos.
-const RX_PRO = ['rx-pro', 'rx-tel', 'rx-pro-rut', 'rx-sis'];
+const RX_PRO = ['rx-pro', 'rx-pro-rut', 'rx-sis'];
 const rxGuardar = () => { const o = {}; RX_PRO.forEach(id => { o[id] = $('#' + id).value; }); try { localStorage.setItem('rx_pro', JSON.stringify(o)); } catch {} };
 const rxCargar = () => { try { const o = JSON.parse(localStorage.getItem('rx_pro') || '{}'); RX_PRO.forEach(id => { if (o[id]) $('#' + id).value = o[id]; }); } catch {} };
 const rxFirma = () => { $('#rx-firma-rut').textContent = $('#rx-pro-rut').value.trim() || '—'; $('#rx-firma-nom').textContent = $('#rx-pro').value.trim() || 'Cirujano Dentista'; };
