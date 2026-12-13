@@ -320,22 +320,39 @@ $('#rx-items').addEventListener('input', e => { if (e.target.tagName === 'TEXTAR
 RX_PRO.forEach(id => ['input', 'change', 'blur'].forEach(ev => $('#' + id).addEventListener(ev, () => { rxGuardar(); rxFirma(); })));
 rxCargar(); rxFirma();
 $('#rx-print').onclick = () => { rxFirma(); window.print(); };
-$('#rx-pdf').onclick = () => {
+$('#rx-pdf').onclick = async () => {
   const aviso = $('#rx-aviso');
   if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF. Usa "Imprimir" y elige "Guardar como PDF".');
   rxFirma(); // datos de la firma al día antes de generar el documento
   aviso.textContent = 'Generando PDF…';
   const paciente = ($('#rx-pac').value.trim() || 'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/gi, '_');
   document.body.classList.add('imprimiendo'); // oculta las marcas de ayuda ("(Editable)") en el PDF
-  html2pdf().set({
-    margin: 10, image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'] }
-  }).from($('#rx')).save(`receta_${paciente}.pdf`)
-    .then(() => aviso.textContent = 'PDF descargado.')
-    .catch(e => aviso.textContent = 'No se pudo generar el PDF: ' + e.message)
-    .finally(() => document.body.classList.remove('imprimiendo'));
+
+  // La hoja se mueve temporalmente a un contenedor fijo, anclado arriba e invisible.
+  // Así el PDF queda alineado al margen superior (sin espacio en blanco) y a ancho completo.
+  const rx = document.getElementById('rx');
+  const padre = rx.parentNode, ref = rx.nextSibling;
+  const host = document.createElement('div');
+  host.className = 'rx-pdf-host';
+  document.body.appendChild(host);
+  host.appendChild(rx);
+
+  try {
+    await html2pdf().set({
+      margin: [12.7, 12.7, 12.7, 12.7],
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    }).from(rx).save(`receta_${paciente}.pdf`);
+    aviso.textContent = 'PDF descargado.';
+  } catch (e) {
+    aviso.textContent = 'No se pudo generar el PDF: ' + e.message;
+  } finally {
+    padre.insertBefore(rx, ref); // devuelve la hoja a su lugar
+    host.remove();
+    document.body.classList.remove('imprimiendo');
+  }
 };
 
 // ---------------- Sugerencias (las envía cualquier usuario; llegan al panel de administración) ----------------

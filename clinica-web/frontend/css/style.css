@@ -206,8 +206,12 @@ body.imprimiendo .solo-pantalla{display:none!important}
   .solo-pantalla{display:none!important}
   .rx-items li{break-inside:avoid}
   .rx-firma{break-inside:avoid}
-  @page{margin:14mm}
+  @page{margin:12.7mm}
 }
+/* Generación de PDF: la hoja se mueve a un contenedor anclado arriba e invisible.
+   Así el PDF sale alineado al margen superior (sin espacios en blanco) y a ancho completo. */
+.rx-pdf-host{position:fixed;top:0;left:-20000px;width:184mm;background:#fff;z-index:-1}
+.rx-pdf-host .rx{width:184mm;max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none}
 /* Spinner de carga moderno */
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(26,5,130,.15);border-top-color:var(--pri);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
