@@ -49,10 +49,66 @@ select{
 .btn:active{transform:scale(.97)}
 .btn.sec{background:#e8e8ed;color:var(--tx)}
 .btn.sec:hover{background:#dcdce1}
-.login{display:flex;flex-direction:column;min-height:100vh}
-.login-main{flex:1;display:grid;place-items:center;padding:1.5rem 1rem}
-.login-card{width:min(400px,92vw)}
-.login-card .btn{width:100%;margin-top:.4rem}
+/* ---------- Pantalla de inicio de sesión (estilo Dosipedia) ---------- */
+body.login{background:#f2f7ff}
+body.login::before{display:none}
+.login{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden}
+.login-main{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.4rem;padding:2.5rem 1.25rem;position:relative;z-index:3;
+}
+/* Formas de fondo (esquinas azules) */
+.lg-shapes{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.lg-shapes svg{position:absolute;width:62vmax;height:62vmax;display:block}
+.lg-shapes .a{top:0;left:0}
+.lg-shapes .b{bottom:0;right:0;transform:rotate(180deg)}
+/* Ilustraciones decorativas */
+.lg-deco{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.lg-deco svg{position:absolute;display:block}
+.lg-deco .stetho{top:4%;left:5%;width:15vw;max-width:170px;min-width:100px}
+.lg-deco .jar{top:4%;right:5%;width:11vw;max-width:130px;min-width:76px}
+.lg-deco .pill-a{top:20%;left:3%;width:6vw;max-width:70px}
+.lg-deco .pill-b{top:10%;right:19%;width:8vw;max-width:92px;transform:rotate(-28deg)}
+.lg-deco .tab-a{top:29%;left:7%;width:5vw;max-width:58px}
+.lg-deco .tab-b{top:22%;right:4%;width:6.5vw;max-width:76px}
+.lg-deco .syringe{top:53%;right:5%;width:15vw;max-width:180px;min-width:104px}
+.lg-deco .tooth-calc{bottom:6%;left:5%;width:14vw;max-width:158px;min-width:100px}
+.lg-deco .tooth-b{bottom:3%;right:3%;width:10vw;max-width:118px}
+.lg-deco .st{width:3.4vw;max-width:32px}
+.lg-deco .st.s1{top:13%;left:24%}
+.lg-deco .st.s2{top:45%;left:25%}
+.lg-deco .st.s3{top:9%;right:22%}
+.lg-deco .st.s4{bottom:12%;right:27%}
+.lg-deco .st.s5{bottom:15%;left:27%}
+.lg-deco .st.s6{top:34%;right:12%}
+/* Tarjeta / formulario */
+.login-card{width:min(360px,88vw);max-width:360px;background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:left}
+.lg-title{
+  margin:0 0 .3rem;text-align:center;color:#2c6ad4;
+  font-size:clamp(2.2rem,8.5vw,3.6rem);font-weight:800;line-height:1;letter-spacing:.03em;
+  text-shadow:0 3px 0 rgba(44,106,212,.14);
+}
+.lg-sub{margin:0 0 1.5rem;text-align:center;font-size:.8rem;color:#7b879c}
+.login-card label{color:#5b6880;font-size:.78rem;font-weight:600;margin-bottom:1rem}
+.login-card input{border:1px solid #d3ddec;border-radius:9px;padding:.7rem .85rem;margin-top:.35rem;background:#fff}
+.login-card input:focus{border-color:#2c6ad4;box-shadow:0 0 0 3.5px rgba(44,106,212,.16)}
+.login-card .btn{width:100%;margin-top:.4rem;border-radius:9px;background:#2a1c8f;font-weight:600;padding:.75rem 1.3rem}
+.login-card .btn:hover{background:#38299f}
+.lg-ig{
+  display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;
+  border-radius:15px;color:#2c6ad4;text-decoration:none;
+  transition:transform .15s ease,background .2s ease;
+}
+.lg-ig:hover{background:rgba(44,106,212,.09);transform:translateY(-2px)}
+.lg-ig svg{width:34px;height:34px}
+body.login .footer{background:transparent;border-top:0}
+@media(max-width:900px){.lg-deco{display:none}}
+@media(max-height:560px){.lg-deco{display:none}.login-main{padding:1.2rem 1rem}}
+@media(max-width:560px){
+  .login-main{padding:2rem 1.1rem;gap:1.1rem}
+  .lg-shapes svg{width:90vmax;height:90vmax}
+  .login-card{width:100%}
+}
 header{
   position:sticky;top:0;z-index:20;flex-wrap:wrap;
   display:flex;justify-content:space-between;align-items:center;gap:.6rem 1rem;

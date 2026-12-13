@@ -2,23 +2,118 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ingreso · Guía Clínica Odontológica</title>
+  <title>Ingreso · Dosipedia</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=1">
   <link rel="apple-touch-icon" href="img/favicon.png?v=1">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body class="login">
+  <!-- Formas azules de las esquinas -->
+  <div class="lg-shapes" aria-hidden="true">
+    <svg class="a" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 0H58C50 16 38 32 26 48 15 63 7 76 0 86Z" fill="#d6e6fb"/>
+    </svg>
+    <svg class="b" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 0H58C50 16 38 32 26 48 15 63 7 76 0 86Z" fill="#d6e6fb"/>
+    </svg>
+  </div>
+
+  <!-- Ilustraciones decorativas -->
+  <div class="lg-deco" aria-hidden="true">
+    <svg class="stetho" viewBox="0 0 130 130" fill="none" stroke="#2f6ad0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 14v30a24 24 0 0 0 48 0V14"/>
+      <path d="M54 68v10a22 22 0 0 0 44 0v-4"/>
+      <circle cx="100" cy="70" r="16" fill="#fff"/>
+      <circle cx="100" cy="70" r="6" fill="#cfe0fa" stroke="none"/>
+    </svg>
+
+    <svg class="jar" viewBox="0 0 90 100" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linejoin="round">
+      <rect x="16" y="34" width="58" height="58" rx="9" fill="#fff"/>
+      <rect x="26" y="10" width="38" height="22" rx="5" fill="#cfe0fa"/>
+      <path d="M45 50v26M32 63h26" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="pill-a" viewBox="0 0 80 40" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linejoin="round">
+      <rect x="4" y="6" width="72" height="28" rx="14" fill="#fff"/>
+      <path d="M4 20a14 14 0 0 1 14-14h22v28H18A14 14 0 0 1 4 20Z" fill="#cfe0fa" stroke="none"/>
+      <path d="M40 6v28"/>
+    </svg>
+
+    <svg class="pill-b" viewBox="0 0 80 40" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linejoin="round">
+      <rect x="4" y="6" width="72" height="28" rx="14" fill="#fff"/>
+      <path d="M40 6h22a14 14 0 0 1 0 28H40Z" fill="#cfe0fa" stroke="none"/>
+      <path d="M40 6v28"/>
+    </svg>
+
+    <svg class="tab-a" viewBox="0 0 40 40" fill="none" stroke="#2f6ad0" stroke-width="5">
+      <circle cx="20" cy="20" r="15" fill="#fff"/>
+      <path d="M9 14c8 3 15 7 22 9" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="tab-b" viewBox="0 0 40 40" fill="none" stroke="#2f6ad0" stroke-width="5">
+      <circle cx="20" cy="20" r="15" fill="#fff"/>
+      <path d="M9 26c8-3 15-7 22-9" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="syringe" viewBox="0 0 170 70" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="34" y="18" width="88" height="34" rx="8" fill="#fff"/>
+      <path d="M34 18h40v34H34a8 8 0 0 1-8-8v-18a8 8 0 0 1 8-8Z" fill="#cfe0fa" stroke="none"/>
+      <path d="M122 35h40"/>
+      <path d="M34 35H10"/>
+      <path d="M10 22v26"/>
+      <path d="M66 24v22M86 24v22M106 24v22" stroke-width="4" opacity=".5"/>
+    </svg>
+
+    <svg class="tooth-calc" viewBox="0 0 130 140" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linejoin="round">
+      <path d="M65 8c25 0 42 17 42 40 0 17-5 33-11 48-3 9-12 8-11-5 1-13-7-19-20-19s-21 6-20 19c1 13-8 14-11 5-6-15-11-31-11-48C23 25 40 8 65 8Z" fill="#fff"/>
+      <circle cx="52" cy="50" r="4.5" fill="#2f6ad0" stroke="none"/>
+      <circle cx="78" cy="50" r="4.5" fill="#2f6ad0" stroke="none"/>
+      <path d="M55 62c5 6 15 6 20 0" stroke-width="5" stroke-linecap="round"/>
+      <rect x="6" y="72" width="52" height="62" rx="8" fill="#fff"/>
+      <path d="M14 84h36" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#2f6ad0" stroke="none">
+        <rect x="14" y="96" width="10" height="10" rx="2"/>
+        <rect x="28" y="96" width="10" height="10" rx="2"/>
+        <rect x="42" y="96" width="10" height="10" rx="2"/>
+        <rect x="14" y="112" width="10" height="10" rx="2"/>
+        <rect x="28" y="112" width="10" height="10" rx="2"/>
+        <rect x="42" y="112" width="10" height="10" rx="2"/>
+      </g>
+    </svg>
+
+    <svg class="tooth-b" viewBox="0 0 100 110" fill="none" stroke="#2f6ad0" stroke-width="6" stroke-linejoin="round">
+      <path d="M50 8c20 0 34 14 34 32 0 14-4 27-9 38-2 7-9 6-8-4 1-10-6-15-17-15s-18 5-17 15c1 10-6 11-8 4-5-11-9-24-9-38C16 22 30 8 50 8Z" fill="#fff"/>
+    </svg>
+
+    <svg class="st s1" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <svg class="st s2" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <svg class="st s3" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <svg class="st s4" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <svg class="st s5" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+    <svg class="st s6" viewBox="0 0 24 24" fill="#9dc0f2"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+  </div>
+
   <main class="login-main">
-    <form id="form" class="card login-card" autocomplete="on">
-      <h1>Guía Clínica Odontológica</h1>
-      <p class="muted">Acceso solo para usuarios autorizados</p>
+    <form id="form" class="login-card" autocomplete="on">
+      <h1 class="lg-title">DOSIPEDIA</h1>
+      <p class="lg-sub">Acceso solo para usuarios autorizados</p>
       <label>Correo<input id="email" type="email" required autocomplete="username"></label>
       <label>Contraseña<input id="clave" type="password" required autocomplete="current-password"></label>
       <p id="error" class="error" role="alert"></p>
       <button class="btn" type="submit" id="btn">Ingresar</button>
     </form>
+
+    <a class="lg-ig" href="https://www.instagram.com/dosipedia.cc" target="_blank" rel="noopener" aria-label="Instagram de Dosipedia (@dosipedia.cc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+        <circle cx="12" cy="12" r="4.4"/>
+        <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
   </main>
+
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia<br><small>Herramienta de apoyo clínico. Orienta y agiliza tus decisiones de manejo, pero no reemplaza el criterio clínico ni la responsabilidad del profesional tratante.</small></footer>
+
   <script src="js/config.js?v=12"></script>
   <script src="js/api.js?v=12"></script>
   <script>
