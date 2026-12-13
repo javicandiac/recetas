@@ -170,8 +170,9 @@ app.delete('/api/admin/sugerencias/:id', soloAdmin, async (req, res) => {
 });
 
 // ---------- Conexiones: últimos ingresos; solo el administrador puede verlos ----------
+// No se muestra la conexión del propio administrador (no es necesaria).
 app.get('/api/admin/conexiones', soloAdmin, async (_req, res) => {
-  const { data, error } = await db.from('conexiones').select('id,email,ip,agente,creado_en').order('creado_en', { ascending: false }).limit(100);
+  const { data, error } = await db.from('conexiones').select('id,email,ip,agente,creado_en').neq('email', ADMIN_EMAIL).order('creado_en', { ascending: false }).limit(100);
   if (error) { console.error(error); return res.status(500).json({ error: 'Error al leer las conexiones' }); }
   res.json({ conexiones: data });
 });
