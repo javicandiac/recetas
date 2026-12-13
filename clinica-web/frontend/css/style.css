@@ -156,7 +156,7 @@ summary::marker{color:var(--mut)}
   border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);
   padding:1.1rem 1.3rem 1.5rem;font-size:.86rem;line-height:1.5;
 }
-.rx-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#1f3864;color:#fff;padding:.5rem .8rem;border-radius:4px;font-weight:700;letter-spacing:.02em}
+.rx-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--pri);color:#fff;padding:.5rem .8rem;border-radius:4px;font-weight:700;letter-spacing:.02em}
 .rx-head #rx-titulo{text-transform:uppercase;font-size:.86rem}
 .rx-head #rx-fecha{font-weight:600;font-size:.8rem;white-space:nowrap}
 .rx-sub{display:flex;margin-top:.35rem}
