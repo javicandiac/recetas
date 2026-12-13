@@ -79,7 +79,10 @@ function alertaPresionPrecaucion() {
   if (!alta) return null;
   const params = [pas !== null ? `PAS ${pas} mmHg` : null, pad !== null ? `PAD ${pad} mmHg` : null].filter(Boolean).join(' · ');
   const criterios = 'presión elevada: PAS 140–179 y/o PAD 90–109 mmHg';
-  const acciones = '• Confirmar la toma: repetir la medición si el paciente acaba de llegar apurado, tiene dolor o ansiedad ("efecto bata blanca") antes de tomar decisiones definitivas.\n• Control del dolor y la ansiedad: el dolor no tratado y el estrés pueden elevar aún más la presión arterial durante el procedimiento.';
+  const g = filaGuia('Presion', 'B.'); // conducta clínica resumida y límite de anestesia según el rango
+  const conducta = g ? `Conducta clínica y límite de anestesia:\n${g.fila[2]}` : '';
+  const practicas = 'Precauciones prácticas:\n• Confirmar la toma: repetir la medición si el paciente acaba de llegar apurado, tiene dolor o ansiedad ("efecto bata blanca") antes de tomar decisiones definitivas.\n• Control del dolor y la ansiedad: el dolor no tratado y el estrés pueden elevar aún más la presión arterial durante el procedimiento.';
+  const acciones = [conducta, practicas].filter(Boolean).join('\n\n');
   return { titulo: 'PRECAUCIONES PRÁCTICAS — PRESIÓN ARTERIAL ELEVADA', params, criterios, acciones, prec: true, ids: ['pas', 'pad'] };
 }
 
