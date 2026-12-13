@@ -155,7 +155,7 @@ summary::marker{color:var(--mut)}
 body.imprimiendo .solo-pantalla{display:none!important}
 .rx-ind{width:100%;border:0;background:#f7f9fc;border-radius:5px;padding:.5rem .7rem;font:inherit;color:inherit;resize:vertical;box-sizing:border-box}
 .rx-firma{margin-top:2rem}
-.rx-firma-caja{border:1px solid #d5d9e0;border-radius:8px;padding:1.4rem 1rem .7rem;max-width:22rem;margin:0 auto;text-align:center}
+.rx-firma-caja{padding:1.4rem 1rem .7rem;max-width:22rem;margin:0 auto;text-align:center}
 .rx-rule{border-top:1px solid #444;width:70%;margin:0 auto}
 .rx-firma-cap{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:.45rem 0 0}
 .rx-firma-nom{font-weight:700;margin:.3rem 0 0}
