@@ -275,7 +275,8 @@ function calcPediatrico() {
 
 // ---------------- Receta ----------------
 const tiposReceta = []; // 'adultos' / 'pediatrico' por cada línea agregada (define el título de la receta)
-function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; pintarRx(); }
+let rxEditado = null; // texto que el profesional edita a mano en la receta imprimible (p. ej. ajustar una dosis)
+function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; rxEditado = null; pintarRx(); }
 $('#ad-add').onclick = () => { if (adActual?.linea) { receta.push(adActual.linea); tiposReceta.push('adultos'); pintarReceta(); } };
 $('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea); tiposReceta.push('pediatrico'); pintarReceta(); } };
 $('#r-clear').onclick = () => { receta = []; tiposReceta.length = 0; pintarReceta(); };
@@ -300,10 +301,17 @@ function pintarRx() {
   const t = new Set(tiposReceta);
   const sufijo = t.size > 1 ? ' — MIXTA' : t.has('pediatrico') ? ' — PEDIÁTRICA' : t.has('adultos') ? ' — ADULTOS' : '';
   $('#rx-titulo').textContent = 'Receta médica / odontológica' + sufijo;
+  // Los ítems son editables: si el profesional ajusta una dosis (p. ej. 0,45 → 0,5) se respeta su texto.
   $('#rx-items').innerHTML = receta.length
-    ? receta.map(l => { const { med, pos } = rxItem(l); return `<li><strong>${esc(med)}</strong>${pos ? `<div>${esc(pos)}</div>` : ''}</li>`; }).join('')
+    ? receta.map((l, i) => {
+        let html = rxEditado && rxEditado[i] != null ? rxEditado[i] : '';
+        if (!html) { const { med, pos } = rxItem(l); html = `<strong>${esc(med)}</strong>${pos ? `<div>${esc(pos)}</div>` : ''}`; }
+        return `<li contenteditable="true" spellcheck="false">${html}</li>`;
+      }).join('')
     : '<li class="vacio">Aún no hay fármacos agregados. Agrégalos desde las calculadoras de adultos o pediátricos.</li>';
 }
+// Al escribir sobre un ítem se guarda su texto para no perderlo al cambiar de pestaña.
+$('#rx-items').addEventListener('input', () => { rxEditado = Array.from($('#rx-items').children, li => li.innerHTML); });
 RX_PRO.forEach(id => $('#' + id).addEventListener('input', () => { rxGuardar(); rxFirma(); }));
 rxCargar(); rxFirma();
 $('#rx-print').onclick = () => window.print();
