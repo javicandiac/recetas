@@ -305,6 +305,7 @@ function pintarRx() {
   const t = new Set(tiposReceta);
   const sufijo = t.size > 1 ? ' — MIXTA' : t.has('pediatrico') ? ' — PEDIÁTRICA' : t.has('adultos') ? ' — ADULTOS' : '';
   $('#rx-titulo').textContent = 'Receta médica / odontológica' + sufijo;
+  rxFirma(); // asegura que la firma muestre el nombre y el RUT ya escritos en la receta
 }
 // Ajusta el alto de cada posología al texto que contiene.
 const rxAutoGrow = () => $('#rx-items').querySelectorAll('textarea').forEach(t => { if (t.scrollHeight) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
@@ -316,12 +317,13 @@ function rxItems() {
   rxAutoGrow();
 }
 $('#rx-items').addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; } });
-RX_PRO.forEach(id => $('#' + id).addEventListener('input', () => { rxGuardar(); rxFirma(); }));
+RX_PRO.forEach(id => ['input', 'change', 'blur'].forEach(ev => $('#' + id).addEventListener(ev, () => { rxGuardar(); rxFirma(); })));
 rxCargar(); rxFirma();
-$('#rx-print').onclick = () => window.print();
+$('#rx-print').onclick = () => { rxFirma(); window.print(); };
 $('#rx-pdf').onclick = () => {
   const aviso = $('#rx-aviso');
   if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF. Usa "Imprimir" y elige "Guardar como PDF".');
+  rxFirma(); // datos de la firma al día antes de generar el documento
   aviso.textContent = 'Generando PDF…';
   const paciente = ($('#rx-pac').value.trim() || 'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/gi, '_');
   document.body.classList.add('imprimiendo'); // oculta las marcas de ayuda ("(Editable)") en el PDF
