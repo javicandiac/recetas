@@ -153,11 +153,14 @@ summary::marker{color:var(--mut)}
 /* Marca de ayuda ("(Editable)") que solo se ve en pantalla, nunca al imprimir ni en el PDF */
 body.imprimiendo .solo-pantalla{display:none!important}
 .rx-ind{width:100%;border:0;background:#f7f9fc;border-radius:5px;padding:.5rem .7rem;font:inherit;color:inherit;resize:vertical;box-sizing:border-box}
-.rx-firma{margin-top:1.8rem;text-align:center}
-.rx-rule{border-top:1px solid #444;width:46%;margin:0 auto}
-.rx-firma-rut{font-size:.78rem;margin:.25rem 0 0;color:#555}
-.rx-firma-nom{font-weight:700;margin:.1rem 0 0}
+.rx-firma{margin-top:2rem}
+.rx-firma-caja{border:1px solid #d5d9e0;border-radius:8px;padding:1.4rem 1rem .7rem;max-width:22rem;margin:0 auto;text-align:center}
+.rx-rule{border-top:1px solid #444;width:70%;margin:0 auto}
+.rx-firma-cap{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#888;margin:.45rem 0 0}
+.rx-firma-nom{font-weight:700;margin:.3rem 0 0}
+.rx-firma-rut{font-size:.78rem;margin:.1rem 0 0;color:#555}
 .rx-txt{display:block;padding:.3rem .45rem;white-space:pre-wrap}
+.rx-items li,.rx-firma{page-break-inside:avoid;break-inside:avoid}
 .rx-celda>.rx-txt,.rx-f>.rx-txt{flex:1;min-width:0}
 /* Impresión: solo la hoja de la receta */
 @media print{
@@ -170,6 +173,7 @@ body.imprimiendo .solo-pantalla{display:none!important}
   .rx input,.rx textarea{background:transparent!important;box-shadow:none!important}
   .solo-pantalla{display:none!important}
   .rx-items li{break-inside:avoid}
+  .rx-firma{break-inside:avoid}
   @page{margin:14mm}
 }
 /* Spinner de carga moderno */

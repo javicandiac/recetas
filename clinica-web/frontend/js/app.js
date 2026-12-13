@@ -287,7 +287,11 @@ $('#r-copy').onclick = async () => { if (receta.length) { await navigator.clipbo
 const RX_PRO = ['rx-pro', 'rx-pro-rut', 'rx-sis'];
 const rxGuardar = () => { const o = {}; RX_PRO.forEach(id => { o[id] = $('#' + id).value; }); try { localStorage.setItem('rx_pro', JSON.stringify(o)); } catch {} };
 const rxCargar = () => { try { const o = JSON.parse(localStorage.getItem('rx_pro') || '{}'); RX_PRO.forEach(id => { if (o[id]) $('#' + id).value = o[id]; }); } catch {} };
-const rxFirma = () => { $('#rx-firma-rut').textContent = $('#rx-pro-rut').value.trim() || '—'; $('#rx-firma-nom').textContent = $('#rx-pro').value.trim() || 'Cirujano Dentista'; };
+const rxFirma = () => {
+  const nom = $('#rx-firma-nom'), rut = $('#rx-firma-rut');
+  if (nom) nom.textContent = $('#rx-pro').value.trim() || 'Cirujano Dentista';
+  if (rut) rut.textContent = $('#rx-pro-rut').value.trim() || '—';
+};
 // Separa cada línea de la receta en medicamento (destacado) y posología.
 function rxItem(linea) {
   const t = linea.replace(/^Rp\/ /, '').trim(), ls = t.split('\n').map(s => s.trim()).filter(Boolean);
@@ -325,7 +329,7 @@ $('#rx-pdf').onclick = () => {
     margin: 10, image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all', 'css'] }
+    pagebreak: { mode: ['css', 'legacy'] }
   }).from($('#rx')).save(`receta_${paciente}.pdf`)
     .then(() => aviso.textContent = 'PDF descargado.')
     .catch(e => aviso.textContent = 'No se pudo generar el PDF: ' + e.message)

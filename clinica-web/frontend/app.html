@@ -5,7 +5,7 @@
   <title>Guía Clínica Odontológica</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=1">
   <link rel="apple-touch-icon" href="img/favicon.png?v=1">
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=22">
   <script>if (!sessionStorage.getItem('token')) location.replace('index.html');</script>
 </head>
 <body class="app">
@@ -131,9 +131,12 @@
         <p class="rx-ind-tit">Indicaciones Generales<span class="solo-pantalla"> (Editable)</span>:</p>
         <textarea id="rx-ind" class="rx-ind" rows="4"></textarea>
         <div class="rx-firma">
-          <div class="rx-rule"></div>
-          <p class="rx-firma-rut">| RUT: <span id="rx-firma-rut">—</span></p>
-          <p class="rx-firma-nom" id="rx-firma-nom">Cirujano Dentista</p>
+          <div class="rx-firma-caja">
+            <div class="rx-rule"></div>
+            <p class="rx-firma-cap">Firma y timbre del profesional</p>
+            <p class="rx-firma-nom" id="rx-firma-nom">Cirujano Dentista</p>
+            <p class="rx-firma-rut">RUT: <span id="rx-firma-rut">—</span></p>
+          </div>
         </div>
       </div>
     </section>
@@ -155,6 +158,6 @@
   <footer class="footer">© Derechos reservados de Dra. Javiera Candia</footer>
   <script src="js/config.js?v=16"></script><script src="js/api.js?v=16"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" defer></script>
-  <script src="js/app.js?v=24"></script>
+  <script src="js/app.js?v=25"></script>
 </body>
 </html>
