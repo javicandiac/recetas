@@ -125,7 +125,7 @@
   "fila": [
    "Presion Arterial (PA)",
    "< 140/90 mmHg (Normal, Elevada o HTA Grado 1 controlada)",
-   "140-159/90-99 mmHg (electivos conservadores; max. 2 tubos / 0,036 mg epinefrina) y 160-179/100-109 mmHg (solo urgencias conservadoras, sin cirugias/electivos invasivos, max. 2 tubos o sin vasoconstrictor)",
+   "140-159/90-99 mmHg: se pueden realizar tratamientos electivos conservadores (evaluando al paciente, controlando el estrés y monitoreando la presión si corresponde). Máximo 2 tubos (equivalentes a 0,036 mg de epinefrina en presentación 1:100.000 de 1,8 mL).\n160-179/100-109 mmHg: limitarse a urgencias conservadoras; no hacer cirugías ni tratamientos electivos invasivos, y orientar evaluación médica. Máximo 2 tubos con vasoconstrictor o preferir sin vasoconstrictor según evaluación clínica y del cuadro agudo.",
    ">= 180/110 mmHg (o Crisis Hipertensiva >= 180/120 mmHg): contraindica todo procedimiento electivo/invasivo. Repetir tras 5 min de reposo; si persiste, suspender y derivar. Si hay dano organo blanco, SAMU 131.",
    "PAS >=180 o PAD >=120 mmHg",
    "No usar nifedipino sublingual; decubito semisentado 45 deg en crisis"
