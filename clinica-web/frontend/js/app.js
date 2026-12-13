@@ -345,10 +345,9 @@ function rxItems() {
 $('#rx-items').addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; } });
 RX_PRO.forEach(id => ['input', 'change', 'blur'].forEach(ev => $('#' + id).addEventListener(ev, () => { rxGuardar(); rxFirma(); })));
 rxCargar(); rxFirma();
-$('#rx-print').onclick = () => { rxFirma(); window.print(); };
 $('#rx-pdf').onclick = async () => {
   const aviso = $('#rx-aviso');
-  if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF. Usa "Imprimir" y elige "Guardar como PDF".');
+  if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF.');
   rxFirma(); // datos de la firma al día antes de generar el documento
   aviso.textContent = 'Generando PDF…';
   const paciente = ($('#rx-pac').value.trim() || 'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/gi, '_');
