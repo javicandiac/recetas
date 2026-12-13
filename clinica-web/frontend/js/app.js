@@ -320,6 +320,7 @@ $('#rx-pdf').onclick = () => {
   if (typeof html2pdf !== 'function') return void (aviso.textContent = 'No se pudo cargar el generador de PDF. Usa "Imprimir" y elige "Guardar como PDF".');
   aviso.textContent = 'Generando PDF…';
   const paciente = ($('#rx-pac').value.trim() || 'paciente').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/gi, '_');
+  document.body.classList.add('imprimiendo'); // oculta las marcas de ayuda ("(Editable)") en el PDF
   html2pdf().set({
     margin: 10, image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
@@ -327,7 +328,8 @@ $('#rx-pdf').onclick = () => {
     pagebreak: { mode: ['avoid-all', 'css'] }
   }).from($('#rx')).save(`receta_${paciente}.pdf`)
     .then(() => aviso.textContent = 'PDF descargado.')
-    .catch(e => aviso.textContent = 'No se pudo generar el PDF: ' + e.message);
+    .catch(e => aviso.textContent = 'No se pudo generar el PDF: ' + e.message)
+    .finally(() => document.body.classList.remove('imprimiendo'));
 };
 
 // ---------------- Sugerencias (las envía cualquier usuario; llegan al panel de administración) ----------------
