@@ -69,6 +69,20 @@ function alertaHipertension() {
   return { titulo, params, criterios, acciones, crit: emergencia, ids: ['pas', 'pad'] };
 }
 
+// Precauciones prácticas cuando la presión arterial está en rango de precaución
+// (140-159/90-99 o 160-179/100-109 mmHg): todavía se puede atender con resguardos.
+function alertaPresionPrecaucion() {
+  const pasRaw = $('#s-pas').value, padRaw = $('#s-pad').value;
+  if (pasRaw === '' && padRaw === '') return null;
+  const pas = pasRaw === '' ? null : Number(pasRaw), pad = padRaw === '' ? null : Number(padRaw);
+  const alta = (pas !== null && pas >= 140 && pas < 180) || (pad !== null && pad >= 90 && pad < 120);
+  if (!alta) return null;
+  const params = [pas !== null ? `PAS ${pas} mmHg` : null, pad !== null ? `PAD ${pad} mmHg` : null].filter(Boolean).join(' · ');
+  const criterios = 'presión elevada: PAS 140–179 y/o PAD 90–109 mmHg';
+  const acciones = '• Confirmar la toma: repetir la medición si el paciente acaba de llegar apurado, tiene dolor o ansiedad ("efecto bata blanca") antes de tomar decisiones definitivas.\n• Control del dolor y la ansiedad: el dolor no tratado y el estrés pueden elevar aún más la presión arterial durante el procedimiento.';
+  return { titulo: 'PRECAUCIONES PRÁCTICAS — PRESIÓN ARTERIAL ELEVADA', params, criterios, acciones, prec: true, ids: ['pas', 'pad'] };
+}
+
 // Alerta de hipoglicemia (parámetros de las guías clínicas de glicemia capilar).
 // Hipoglicemia: HGT < 70 mg/dL (clínicamente significativa < 54 mg/dL). Manejo: Regla 15-15.
 function alertaHipoglicemia() {
@@ -149,7 +163,7 @@ function evaluarSignos() {
   if (grupo.selectedIndex < 3) return evaluarPediatrico(grupo); // lactante y niños: rango normal por edad
   let global = $('#s-sint').value === 'Si' ? 'NO' : 'OK', chips = '', notas = '', detalle = '';
   if (global === 'NO') notas += 'Síntomas de alarma sistémica: no indicada la atención, derivar.\n';
-  const alertas = [alertaHipertension(), alertaHipotension(), alertaHiperglicemia(), alertaHipoglicemia()].filter(Boolean);
+  const alertas = [alertaHipertension(), alertaHipotension(), alertaHiperglicemia(), alertaHipoglicemia(), alertaPresionPrecaucion()].filter(Boolean);
   for (const [id, et, un, no, pre, pref] of REGLAS) {
     const raw = $('#s-' + id).value; if (raw === '') continue;
     const v = Number(raw), est = no(v) ? 'NO' : pre(v) ? 'PREC' : 'OK';
@@ -162,7 +176,7 @@ function evaluarSignos() {
   }
   if (!chips) { textoSignos = ''; return $('#s-out').innerHTML = '<p class="muted">Ingrese los signos vitales para evaluar.</p>'; }
   const txt = { OK: 'SEGURO', PREC: 'CON PRECAUCIONES', NO: 'NO INDICADA — DERIVAR' }[global];
-  const alertaEl = alertas.map(a => `<div class="alerta-crit${a.crit ? ' crit' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
+  const alertaEl = alertas.map(a => `<div class="alerta-crit${a.crit ? ' crit' : a.prec ? ' prec' : ''}"><strong>⚠ ${a.titulo}</strong><div class="nota">Parámetros: ${esc(a.params)}\n(${esc(a.criterios)})\n\nRecomendaciones:\n${esc(a.acciones)}</div></div>`).join('');
   textoSignos = `Signos vitales:\n${detalle}\nVeredicto de la atención: ${txt}\n`;
   $('#s-out').innerHTML = `${alertaEl}<div class="chips">${chips}</div><div class="veredicto ${global}">${txt}</div><div class="nota">${esc(notas)}</div>`;
 }
