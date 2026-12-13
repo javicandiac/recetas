@@ -19,7 +19,7 @@ $('#tabs').onclick = e => {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === e.target));
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
   $('#rcard').hidden = !['adultos', 'pediatrico'].includes(t);
-  if (t === 'imprimir') pintarRx(); // fecha automática y receta vigente
+  if (t === 'imprimir') { pintarRx(); rxAutoGrow(); } // fecha automática y alto de las posologías
 };
 
 // ---------------- Signos vitales (reglas de la hoja REGISTRO_PACIENTES) ----------------
@@ -275,8 +275,7 @@ function calcPediatrico() {
 
 // ---------------- Receta ----------------
 const tiposReceta = []; // 'adultos' / 'pediatrico' por cada línea agregada (define el título de la receta)
-let rxEditado = null; // texto que el profesional edita a mano en la receta imprimible (p. ej. ajustar una dosis)
-function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; rxEditado = null; pintarRx(); }
+function pintarReceta() { $('#receta').textContent = receta.length ? receta.map((r, i) => `${i + 1}) ${r.replace(/^Rp\/ /, '')}`).join('\n\n') : 'Aún no hay fármacos agregados.'; rxItems(); pintarRx(); }
 $('#ad-add').onclick = () => { if (adActual?.linea) { receta.push(adActual.linea); tiposReceta.push('adultos'); pintarReceta(); } };
 $('#pe-add').onclick = () => { if (peActual?.linea) { receta.push(peActual.linea); tiposReceta.push('pediatrico'); pintarReceta(); } };
 $('#r-clear').onclick = () => { receta = []; tiposReceta.length = 0; pintarReceta(); };
@@ -296,22 +295,23 @@ function rxItem(linea) {
   const i = t.lastIndexOf(' — ');
   return i < 0 ? { med: t, pos: '' } : { med: t.slice(0, i), pos: t.slice(i + 3) };
 }
+// Cabecera de la hoja: fecha automática y título según el tipo de receta.
 function pintarRx() {
   $('#rx-fecha').textContent = 'Fecha: ' + new Date().toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const t = new Set(tiposReceta);
   const sufijo = t.size > 1 ? ' — MIXTA' : t.has('pediatrico') ? ' — PEDIÁTRICA' : t.has('adultos') ? ' — ADULTOS' : '';
   $('#rx-titulo').textContent = 'Receta médica / odontológica' + sufijo;
-  // Los ítems son editables: si el profesional ajusta una dosis (p. ej. 0,45 → 0,5) se respeta su texto.
-  $('#rx-items').innerHTML = receta.length
-    ? receta.map((l, i) => {
-        let html = rxEditado && rxEditado[i] != null ? rxEditado[i] : '';
-        if (!html) { const { med, pos } = rxItem(l); html = `<strong>${esc(med)}</strong>${pos ? `<div>${esc(pos)}</div>` : ''}`; }
-        return `<li contenteditable="true" spellcheck="false">${html}</li>`;
-      }).join('')
-    : '<li class="vacio">Aún no hay fármacos agregados. Agrégalos desde las calculadoras de adultos o pediátricos.</li>';
 }
-// Al escribir sobre un ítem se guarda su texto para no perderlo al cambiar de pestaña.
-$('#rx-items').addEventListener('input', () => { rxEditado = Array.from($('#rx-items').children, li => li.innerHTML); });
+// Ajusta el alto de cada posología al texto que contiene.
+const rxAutoGrow = () => $('#rx-items').querySelectorAll('textarea').forEach(t => { if (t.scrollHeight) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } });
+// Cada medicamento es un campo editable: permite corregir la dosis a mano (p. ej. 0,45 → 0,5).
+function rxItems() {
+  $('#rx-items').innerHTML = receta.length
+    ? receta.map(l => { const { med, pos } = rxItem(l); return `<li><input class="rx-med" value="${esc(med)}" autocomplete="off" spellcheck="false"><textarea class="rx-pos" rows="1" spellcheck="false">${esc(pos)}</textarea></li>`; }).join('')
+    : '<li class="vacio">Aún no hay fármacos agregados. Agrégalos desde las calculadoras de adultos o pediátricos.</li>';
+  rxAutoGrow();
+}
+$('#rx-items').addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; } });
 RX_PRO.forEach(id => $('#' + id).addEventListener('input', () => { rxGuardar(); rxFirma(); }));
 rxCargar(); rxFirma();
 $('#rx-print').onclick = () => window.print();

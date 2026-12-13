@@ -144,11 +144,11 @@ summary::marker{color:var(--mut)}
 .rx-items li div{margin-top:.15rem}
 .rx-items li.vacio{background:none;font-style:italic;color:var(--mut)}
 .rx-items li.vacio::before{content:""}
-/* Ítems editables a mano (ajustar una dosis, p. ej. 0,45 → 0,5) */
-.rx-items li[contenteditable]{cursor:text;outline:none}
-.rx-items li[contenteditable]:hover{box-shadow:inset 0 0 0 1px rgba(31,56,100,.16)}
-.rx-items li[contenteditable]:focus{background:#fffbe8;box-shadow:inset 0 0 0 1px rgba(31,56,100,.35)}
-.rx-items li strong{font-weight:600}
+/* Medicamento editable: nombre y posología como campos que se ven como texto */
+.rx-items li input,.rx-items li textarea{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;padding:.1rem .2rem;margin:0;border-radius:3px;resize:none;overflow:hidden;box-sizing:border-box}
+.rx-items li input.rx-med{font-weight:600}
+.rx-items li textarea.rx-pos{white-space:pre-wrap}
+.rx-items li input:focus,.rx-items li textarea:focus{background:#fffbe8;box-shadow:inset 0 0 0 1px rgba(31,56,100,.35);outline:none}
 .rx-ind-tit{font-weight:600;margin:.9rem 0 .3rem}
 /* Marca de ayuda ("(Editable)") que solo se ve en pantalla, nunca al imprimir ni en el PDF */
 body.imprimiendo .solo-pantalla{display:none!important}
