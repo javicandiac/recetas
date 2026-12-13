@@ -130,11 +130,12 @@ summary::marker{color:var(--mut)}
 .rx-sub{display:flex;margin-top:.35rem}
 .rx-celda{flex:1;display:flex;align-items:center;min-width:0}
 .rx-celda+.rx-celda{border-left:1px solid #e3e3e6}
-.rx-celda .k{background:#eef2f8;font-weight:600;padding:.3rem .45rem;border-radius:3px;white-space:nowrap}
-.rx-f .k{font-weight:600;white-space:nowrap}
-.rx-celda input,.rx-f input{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit;padding:.3rem .45rem;border-radius:3px}
+/* Etiqueta y valor comparten la misma altura y centrado para que el texto quede alineado al rellenar */
+.rx-celda .k,.rx-f .k{display:inline-flex;align-items:center;height:1.9rem;padding:0 .45rem;border-radius:3px;box-sizing:border-box;white-space:nowrap;font-weight:600}
+.rx-celda .k{background:#eef2f8}
+.rx-celda input,.rx-f input{flex:1;min-width:0;border:0;background:transparent;font:inherit;color:inherit;height:1.9rem;line-height:1.9rem;padding:0 .45rem;margin:0;border-radius:3px;box-sizing:border-box}
 .rx-fila{display:flex;gap:.6rem;margin-top:.35rem;flex-wrap:wrap}
-.rx-f{flex:1 1 12rem;display:flex;align-items:center;min-width:0}
+.rx-f{flex:1 1 12rem;display:flex;align-items:center;min-width:0;margin:0}
 .rx-f.corto{flex:0 1 7rem}
 .rx input:focus,.rx textarea:focus{background:#fffbe8;outline:none;box-shadow:inset 0 0 0 1px rgba(31,56,100,.35)}
 .rx-rp{font-weight:700;font-style:italic;margin:.9rem 0 .3rem}
